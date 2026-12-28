@@ -219,7 +219,11 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
 .tx-table{border-collapse:collapse;margin:0 auto;font-size:16px;line-height:1.6;background:#fff}
 .tx-table th,.tx-table td{border:1.2px solid #222;padding:8px 14px;text-align:center;vertical-align:middle}
 .tx-table th{background:#f3f1ea;font-weight:600}
-.tx-table th:first-child,.tx-table td:first-child{white-space:nowrap}
+.tx-table th{white-space:nowrap}
+.tx-table td{min-width:3.2em}
+.tx-table.k td:first-child{white-space:nowrap}
+.tx-blank{display:inline-block;min-width:3.4em;border-bottom:1.5px solid #111;text-align:center;line-height:1.25;margin:0 .25em;font-weight:500;white-space:nowrap}
+.tx-blank:empty::before{content:'\00a0'}
 .tx-table td:not(:first-child){text-align:left}
 .tx-table.num td:not(:first-child){text-align:center}
 .tx-opts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
@@ -227,7 +231,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
 .tx-opts li{display:flex;gap:10px;align-items:baseline}
 .tx-opts li b{font-weight:500;flex:none}
 .tx-opts .tx-fig svg{max-height:150px;width:auto}
-@media (max-width:560px){.paper.tx{padding:16px 16px;font-size:16px}}
+@media (max-width:560px){.paper.tx{padding:16px 16px;font-size:16px}.tx-table{font-size:15px}.tx-table th,.tx-table td{padding:7px 9px}}
 @media (max-width:560px){.paper{width:calc(100% + 40px);margin-left:-20px;margin-right:-20px;padding:10px 6px;border-left:0;border-right:0;border-radius:0}}
 .crop{display:block;overflow:hidden;margin:0 auto}
 .crop img{display:block;max-width:none;height:auto}
@@ -1054,12 +1058,15 @@ function simHTML(q) {
 // 自編題（模考練功）是文字題：題幹段落、表格、用程式畫的圖、四個選項
 function rich(text, figs) {
   let h = inline(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/__([^_]+)__/g, '<u>$1</u>');
+  h = h.replace(/＿+(?:\((\d+)\)＿+)?/g, (m, n) => `<span class="tx-blank">${n || ''}</span>`);
   return h.replace(/\{\{([A-Za-z0-9_-]+)\}\}/g, (m, n) => figs && figs[n] ? `<span class="tx-fig">${figs[n]}</span>` : '');
 }
+// 一格文字大約幾個全形字寬（英數算半個），用來決定表格的對齊和要不要換行
+const txW = c => { const t = String(c).replace(/\$[^$]*\$/g, '0'); return [...t].reduce((n, ch) => n + (/[\x00-\xff]/.test(ch) ? 0.5 : 1), 0); };
 function txHTML(tx) {
   const blocks = tx.stem.map(b => typeof b === 'string'
     ? (/^\{\{[A-Za-z0-9_-]+\}\}$/.test(b) ? `<div class="tx-figrow">${rich(b, tx.figs)}</div>` : `<p>${rich(b, tx.figs)}</p>`)
-    : `<div class="tx-tablewrap"><table class="tx-table${b.t.slice(1).every(r => r.slice(1).every(c => c.replace(/\$[^$]*\$/g, '0').length <= 8)) ? ' num' : ''}"><thead><tr>${b.t[0].map(c => `<th>${rich(c, tx.figs)}</th>`).join('')}</tr></thead><tbody>${b.t.slice(1).map(r => `<tr>${r.map(c => `<td>${rich(c, tx.figs)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+    : `<div class="tx-tablewrap"><table class="tx-table${b.t.slice(1).every(r => r.slice(1).every(c => txW(c) <= 8)) ? ' num' : ''}${b.t.slice(1).every(r => txW(r[0]) <= 8) ? ' k' : ''}"><thead><tr>${b.t[0].map(c => `<th>${rich(c, tx.figs)}</th>`).join('')}</tr></thead><tbody>${b.t.slice(1).map(r => `<tr>${r.map(c => `<td>${rich(c, tx.figs)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
   const opts = tx.opts ? `<ol class="tx-opts">${tx.opts.map((o, i) => `<li><b>(${'ABCD'[i]})</b><span>${rich(o, tx.figs)}</span></li>`).join('')}</ol>` : '';
   return `<div class="paper tx">${blocks}${opts}</div>`;
 }
