@@ -163,7 +163,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
         <li><b id="stL3">0</b>精通（滿 10 次）</li>
         <li><b id="stRedo">0</b>等你訂正</li>
       </ul>
-      <p class="me-note">每一題停留滿 15 秒算練功 1 次，同一題最多算 10 次。先作答再看詳解，第一次就答對加 20 經驗，答錯之後回來訂正成功加 15。段位從青銅、白銀、黃金、白金、鑽石、大師、宗師一路到傳說。</p>
+      <p class="me-note">每一題停留滿 15 秒算練功 1 次，同一題最多算 10 次。先作答再看詳解，第一次就答對，★ 題加 20 經驗、★★ 題加 30、★★★ 題加 40；答錯之後回來訂正成功加 15 到 25。段位從青銅、白銀、黃金、白金、鑽石、大師、宗師一路到傳說。</p>
     </section>
     <section class="step">
       <div class="no">01</div>
@@ -184,6 +184,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
       <div class="no">03</div>
       <div>
         <h2>題號</h2>
+        <div class="chips dchips" id="bChips" hidden></div>
         <div class="chips dchips" id="dChips"></div>
         <div class="grid" id="grid"></div>
         <div class="wk-go" id="dGo" style="margin:16px 0 0"></div>
@@ -803,13 +804,14 @@ const rankRow = (x, extra) => {
 const boardHTML = (rows, near) => !rows.length ? '<p class="wk-empty">這一屆還沒有學生。</p>'
   : `<div class="tablewrap"><table class="lb"><thead><tr><th>名次</th><th>姓名</th><th>段位</th><th class="lb-num">經驗</th></tr></thead><tbody>${rows.map(x => rankRow(x)).join('')}${near && near.length ? '<tr class="lb-gap"><td colspan="4">⋯</td></tr>' + near.map(x => rankRow(x)).join('') : ''}</tbody></table></div>`;
 function rulesHTML() {
-  const rows = [['第一次作答就答對', '+20'], ['第一次作答答錯', '+5'], ['答錯的題回來答對（訂正成功）', '+15'], ['紙本檢測寫錯的題，回線上答對', '+15'], [`同一題點進去停留滿 ${DWELL_SEC} 秒（練功 1 次）`, '+10']];
+  const rows = [['第一次作答就答對', '★ +20　★★ +30　★★★ +40'], ['第一次作答答錯', '+5'], ['答錯的題回來答對（訂正成功）', '★ +15　★★ +20　★★★ +25'], ['紙本檢測寫錯的題，回線上答對', '★ +15　★★ +20　★★★ +25'], [`同一題點進去停留滿 ${DWELL_SEC} 秒（練功 1 次）`, '+10']];
   return `<div class="tablewrap"><table class="lb"><thead><tr><th>做什麼</th><th class="lb-num">經驗</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="lb-num">${r[1]}</td></tr>`).join('')}</tbody></table></div>
     <ol class="lb-list">
       <li>先把沒寫過的題目寫一輪。每一題第一次作答都有經驗，答對 20，答錯也有 5。</li>
       <li>錯題要回來訂正。訂正成功一次 15，在補習班寫的檢測卷錯的題也算。</li>
       <li>同一題可以回來練 ${MAX_TIMES} 次，每次要重新點進去、停留滿 ${DWELL_SEC} 秒，一次 10。練 5 次算熟練，練 ${MAX_TIMES} 次算精通。</li>
-      <li>一題從作答到練滿，最多可以拿 120 經驗。</li>
+      <li>題目的難度看星等。難度越高，答對和訂正拿到的經驗越多，升級也越快。</li>
+      <li>一題從作答到練滿，★ 題最多 120 經驗，★★ 題 130，★★★ 題 140。</li>
     </ol>
     <p class="lb-note">排名只看經驗值，經驗一樣就並列同一名。每次作答或練功完，名次會馬上重算。升級要的經驗一級比一級多：Lv 2 要 ${xpFor(2)}，Lv 3 要 ${xpFor(3)}，Lv 4 要 ${xpFor(4)}。</p>`;
 }
@@ -869,6 +871,8 @@ document.addEventListener('change', e => {
   if (e.target.id === 'rkGrade') { rkFilter.grade = +e.target.value; rkFilter.campus = ''; drawTeacherRank(); }
   else if (e.target.id === 'rkCampus') { rkFilter.campus = e.target.value; drawTeacherRank(); }
 });
+// 難度越高，答對和訂正拿到的經驗越多（索引 1、2、3 是 ★、★★、★★★）
+const XP_OK = [0, 20, 30, 40], XP_FIX = [0, 15, 20, 25];
 function award(gain) {
   if (!gain) return;
   const L0 = levelOf(prog.xp), r0 = rankOf(L0);
@@ -947,6 +951,9 @@ const mockYears = () => state.manifest.years.filter(o => o.mock && canSee(o));
 const yearOf = () => { const o = yearObj(state.year); return canSee(o) ? o : state.manifest.years.find(x => !x.mock); };
 const SRC_CAP = '試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。', SRC_MOCK = '模考練功的題目、圖表和解析都是亞斯大文教自己編寫的。';
 const setSrc = mock => document.querySelectorAll('footer[data-src]').forEach(f => { f.textContent = mock ? SRC_MOCK : SRC_CAP; });
+// 模考練功的九個科目：[分類表代碼, 放在哪一個考科的檔案, 名稱]
+const MSUB = [['chinese', 'chinese', '國文'], ['english', 'english', '英語'], ['math', 'math', '數學'], ['bio', 'science', '生物'], ['physchem', 'science', '理化'], ['earth', 'science', '地科'], ['geo', 'social', '地理'], ['hist', 'social', '歷史'], ['civ', 'social', '公民']];
+const skOf = topic => (state.manifest.topics[topic] || [])[1];
 const yName = y => { const o = yearObj(y); return o && o.mock ? o.name : `${y} 年`; };
 const subMeta = key => yearOf().subjects.find(s => s.key === key);
 async function loadSubject(key) {
@@ -998,7 +1005,7 @@ document.addEventListener('click', async e => {
 });
 // 題目圖放在長條圖裡，im = [檔案, 起點 y, 寬, 高, 長條圖寬]，用 CSS 只露出這一題
 const cropHTML = (im, alt) => `<span class="crop" style="width:${Math.min(100, im[2] / 9.52).toFixed(2)}%;aspect-ratio:${im[2]}/${im[3]}"><img ${state.manifest.enc ? `src="${TINY}" data-sp="${im[0]}"` : `src="${im[0]}"`} alt="${alt}" style="width:${(im[4] / im[2] * 100).toFixed(3)}%;margin-top:-${(im[1] / im[2] * 100).toFixed(3)}%"></span>`;
-const qLabel = q => q.nc ? `非選擇題 第 ${q.n} 題` : `第 ${q.n} 題`;
+const qLabel = q => q.bk ? `第 ${q.bk} 冊 第 ${q.n} 題` : q.nc ? `非選擇題 第 ${q.n} 題` : `第 ${q.n} 題`;
 const hashOf = (key, q) => `#y${yearOf().year}-${key}` + (q ? `-${q.id}` : '');
 
 // ---------- 畫面 ----------
@@ -1052,7 +1059,7 @@ function simHTML(q) {
   if (q.try) h += `<p class="sublabel">再練一題（亞斯大自編）</p><div class="try">${q.try.map(t => `<p>${inline(t)}</p>`).join('')}<details><summary>看答案</summary>${(q.tryans || []).map(t => `<p>${inline(t)}</p>`).join('')}</details></div>`;
   const sim = (q.sim || []).filter(o => canSee(yearObj(o.y)) && openSub(o.key));
   if (sim.length) h += `<p class="sublabel" style="margin-top:18px">同一個知識點的其他題目</p><ul class="simlist">${sim.map(o =>
-    `<li><a href="#y${o.y}-${o.key}-${o.id}"><span>${yName(o.y)} ${esc(o.name)} ${o.nc ? '非選 ' : ''}第 ${o.n} 題</span><small>${esc(o.kp)}</small></a></li>`).join('')}</ul>`;
+    `<li><a href="#y${o.y}-${o.key}-${o.id}"><span>${yName(o.y)} ${esc(o.name)} ${o.bk ? `第 ${o.bk} 冊 ` : ''}${o.nc ? '非選 ' : ''}第 ${o.n} 題</span><small>${esc(o.kp)}</small></a></li>`).join('')}</ul>`;
   return h;
 }
 // 自編題（模考練功）是文字題：題幹段落、表格、用程式畫的圖、四個選項
@@ -1086,24 +1093,41 @@ async function renderHome(key) {
   const y = yearOf();
   state.sub = key || state.sub || y.subjects[0].key;
   if (!openSub(state.sub) || !y.subjects.some(s => s.key === state.sub)) state.sub = (y.subjects.find(s => openSub(s.key)) || y.subjects[0]).key;
-  $('yearsTitle').textContent = y.mock ? '回數' : '年度';
+  const isMock = !!y.mock;
+  $('years').hidden = isMock;
+  $('yearsTitle').textContent = isMock ? '模考練功' : '年度';
   setSrc(!!y.mock);
   $('years').innerHTML = (y.mock ? mockYears() : state.manifest.years.filter(o => !o.mock)).map(o =>
     `<a class="chip" aria-current="${o.year === y.year}" href="#y${o.year}-${state.sub}">${o.mock ? esc(o.name.replace(/^模考練功\s*/, '')) + (o.draft ? '<small>試閱</small>' : '') : o.year + ' 年'}</a>`).join('');
   const p = state.manifest.pending;
-  $('pendingNote').textContent = y.mock ? `模考練功是亞斯大自己出的題目，範圍：${y.range || '全部'}。練功、答對、訂正一樣加經驗。` + (y.draft ? '這一回還在試閱，只有老師帳號看得到。' : '')
+  $('pendingNote').textContent = isMock ? `模考練功是亞斯大自己出的題目，目前有 ${allItems().filter(it => it.y === y.year).length} 題，會陸續增加。選科目、冊別和難度就能練；難度越高，答對拿到的經驗越多。` + (y.draft ? '現在還在試閱，只有老師帳號看得到。' : '')
     : p.length ? `${p.join('、')} 年還缺題本，補齊後上架。` : '';
   $('subjects').innerHTML = y.subjects.map(s => openSub(s.key)
     ? `<a class="chip" href="#y${y.year}-${s.key}" aria-current="${s.key === state.sub}">${s.name}<small>${s.done}/${s.total}</small></a>`
     : `<span class="chip lock" aria-disabled="true" title="這一科沒有開放">${s.name}<small>未開放</small></span>`).join('');
+  if (isMock) {
+    if (!state.msub || MSUB.find(m => m[0] === state.msub)[1] !== state.sub) { state.msub = MSUB.find(m => m[1] === state.sub)[0]; state.mbook = 0; }
+    const mine = allItems().filter(it => it.y === y.year), cntS = sk => mine.filter(it => skOf(it.topic) === sk).length;
+    $('subjects').innerHTML = MSUB.filter(m => y.subjects.some(s => s.key === m[1])).map(m => openSub(m[1])
+      ? `<a class="chip" href="#y${y.year}-${m[1]}" data-msub="${m[0]}" aria-current="${m[0] === state.msub}">${m[2]}<small>${cntS(m[0])} 題</small></a>`
+      : `<span class="chip lock" aria-disabled="true" title="這一科沒有開放">${m[2]}<small>未開放</small></span>`).join('');
+  }
   $('homeGuide').hidden = !!(state.user && state.user.role !== 'student');
   const data = await loadSubject(state.sub);
   const mv = mineView(), dOf = q => ({ '易': 1, '中': 2, '難': 3 })[(q.kp || {}).diff] || 2;
   const mustSub = ['math', 'english', 'science'].includes(state.sub), DL = ['', '★ C 級基本題' + (mustSub ? '（穩 B 必會）' : ''), '★★ B 級中等題', '★★★ A 級進階題'];
-  const cnt = [0, 0, 0, 0]; data.questions.forEach(q => { if (!q.nc) cnt[dOf(q)]++; });
+  // 模考練功：先照科目篩，再照冊別篩；會考題不篩
+  const inSub = data.questions.filter(q => !isMock || (q.kp && q.kp.sub === state.msub));
+  const books = isMock ? [...new Set(inSub.map(q => q.bk))].sort() : [];
+  if (isMock && state.mbook && !books.includes(state.mbook)) state.mbook = 0;
+  const pool = inSub.filter(q => !isMock || !state.mbook || q.bk === state.mbook);
+  $('bChips').hidden = !isMock;
+  $('bChips').innerHTML = isMock ? `<button type="button" class="chip" data-b="0" aria-current="${!state.mbook}">全部冊別<small>${inSub.length}</small></button>` +
+    books.map(b => `<button type="button" class="chip" data-b="${b}" aria-current="${state.mbook === b}">第 ${b} 冊<small>${inSub.filter(q => q.bk === b).length}</small></button>`).join('') : '';
+  const cnt = [0, 0, 0, 0]; pool.forEach(q => { if (!q.nc) cnt[dOf(q)]++; });
   $('dChips').innerHTML = `<button type="button" class="chip" data-d="0" aria-current="${!state.dflt}">全部</button>` +
     [1, 2, 3].map(d => `<button type="button" class="chip" data-d="${d}" aria-current="${state.dflt === d}">${DL[d]}<small>${cnt[d]}</small></button>`).join('');
-  $('grid').innerHTML = data.questions.map(q => {
+  $('grid').innerHTML = pool.map(q => {
     const id = pid(data.year, state.sub, q.id), r = prog.q[id] || {}, m = mastery(r.n || 0), redo = redoOf(id, mv);
     const dim = state.dflt && (q.nc || dOf(q) !== state.dflt);
     const said = (q.quick ? '，已有解析' : '') + (q.nc ? '' : '，' + DL[dOf(q)]) + (m ? '，' + ['', '練過', '熟練', '精通'][m] : '') + (redo ? '，等你訂正' : '');
@@ -1115,6 +1139,15 @@ async function renderHome(key) {
     wkPlan = { dHere: here, dFive: five };
     $('dGo').innerHTML = `<button type="button" class="btn" data-dplan="dHere">連續練這 ${here.length} 題</button><button type="button" class="btn ghost" data-dplan="dFive">全部題庫的${DL[state.dflt].replace(/（.*$/, '').replace(/^★+ /, ' ')}一起練（${five.length} 題）</button>`;
   } else $('dGo').innerHTML = '';
+  state.dTitle = '';
+  if (isMock) {
+    const list = pool.filter(q => !state.dflt || dOf(q) === state.dflt).map(q => ({ y: data.year, key: state.sub, id: q.id }));
+    const fresh = list.filter(o => !(prog.q[pid(o.y, o.key, o.id)] || {}).a);
+    wkPlan = { dHere: list, dFive: fresh };
+    state.dTitle = `模考練功　${MSUB.find(m => m[0] === state.msub)[2]}${state.mbook ? ` 第 ${state.mbook} 冊` : ''}${state.dflt ? '　' + '★'.repeat(state.dflt) : ''}`;
+    $('dGo').innerHTML = list.length ? `<button type="button" class="btn" data-dplan="dHere">連續練這 ${list.length} 題</button>` + (fresh.length && fresh.length < list.length ? `<button type="button" class="btn ghost" data-dplan="dFive">只練還沒寫過的 ${fresh.length} 題</button>` : '')
+      : '<p class="note">這個組合目前還沒有題目，題庫會陸續增加。</p>';
+  }
   state.dLabel = DL;
   drawLevel();
   $('subjectNote').textContent = '';
@@ -1134,7 +1167,7 @@ async function renderQuestion(key, qid) {
   $('qBack').href = qi >= 0 ? '#weak' : hashOf(key);
   $('qBack').textContent = qi >= 0 ? '結束，回弱點與錯題' : `回 ${yName(data.year)}${(yearObj(data.year) || {}).mock ? '　' : ''}${data.name}科題號列表`;
   $('qEyebrow').textContent = q.tx ? `${yName(data.year)}　亞斯大自編題` : `${data.year} 年國中教育會考`;
-  $('qTitle').textContent = `${data.name}科　${qLabel(q)}`;
+  $('qTitle').textContent = `${(q.bk && q.kp && state.manifest.subs[q.kp.sub]) || data.name}科　${qLabel(q)}`;
   const star = q.kp && !q.nc ? ({ '易': '★ C 級基本題', '中': '★★ B 級中等題', '難': '★★★ A 級進階題' })[q.kp.diff] : '';
   const kp = q.kp ? [star, `${state.manifest.subs[q.kp.sub] || ''}${q.kp.book ? ' 第 ' + q.kp.book + ' 冊' : ''}`, topicName(q.kp.topic), q.kp.kp] : [];
   $('qTags').innerHTML = [...new Set([...kp, ...(q.tags || [])])].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('');
@@ -1151,7 +1184,7 @@ async function renderQuestion(key, qid) {
   $('qSeal').textContent = q.ans || '';
   $('qAnsSrc').textContent = q.tx ? '亞斯大自編題的答案' : '心測中心公布的參考答案';
   // 作答區：選擇題先選 A～D，選完才打開正解和詳解
-  cur = { id: pid(data.year, key, q.id), ans: /^[A-D]+$/.test(q.ans || '') ? q.ans : '', locked: false };
+  cur = { id: pid(data.year, key, q.id), ans: /^[A-D]+$/.test(q.ans || '') ? q.ans : '', locked: false, d: ({ '易': 1, '中': 2, '難': 3 })[(q.kp || {}).diff] || 2 };
   $('qReveal').hidden = true; $('qSkip').hidden = false;
   $('qVerdict').innerHTML = '';
   $('qTryHint').textContent = cur.ans ? '選完才看得到詳解' : '先自己寫，寫完再對';
@@ -1231,9 +1264,11 @@ async function route() {
 }
 addEventListener('hashchange', route);
 $('home').addEventListener('click', e => {
-  const c = e.target.closest('[data-d]'), g = e.target.closest('[data-dplan]');
+  const c = e.target.closest('[data-d]'), g = e.target.closest('[data-dplan]'), ms = e.target.closest('[data-msub]'), bb = e.target.closest('[data-b]');
+  if (ms) { e.preventDefault(); state.msub = ms.dataset.msub; state.mbook = 0; state.dflt = 0; const h = ms.getAttribute('href'); if (location.hash === h) renderHome(state.sub); else location.hash = h; return; }
+  if (bb) { state.mbook = +bb.dataset.b || 0; const y0 = window.scrollY; renderHome(state.sub).then(() => window.scrollTo(0, y0)); return; }
   if (c) { state.dflt = +c.dataset.d || 0; const y = window.scrollY; renderHome(state.sub).then(() => window.scrollTo(0, y)); }
-  else if (g) startQueue(`${yearOf().subjects.find(x => x.key === state.sub).name}　${(state.dLabel[state.dflt] || '').replace(/（.*$/, '')}`, wkPlan[g.dataset.dplan] || []);
+  else if (g) startQueue(state.dTitle || `${yearOf().subjects.find(x => x.key === state.sub).name}　${(state.dLabel[state.dflt] || '').replace(/（.*$/, '')}`, wkPlan[g.dataset.dplan] || []);
 });
 // ---------- 弱點檢測與錯題再考 ----------
 const NINE = ['chinese', 'english', 'math', 'physchem', 'bio', 'earth', 'geo', 'hist', 'civ'];
@@ -1242,7 +1277,7 @@ function allItems() {
   const out = [];
   for (const y of state.manifest.years) if (canSee(y)) for (const sj of y.subjects) if (openSub(sj.key))
     for (const r of ((state.manifest.qix || {})[y.year + '-' + sj.key] || []))
-      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: +r[0].slice(1), topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
+      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: r[4] ? +r[0].slice(1) % 100 : +r[0].slice(1), bk: r[4] || 0, topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
   return state.items = out;
 }
 function topicStats(v) {
@@ -1261,7 +1296,7 @@ function topicStats(v) {
   }
   return by;
 }
-const qText = it => `${yName(it.y)}${it.name} 第 ${it.n} 題`;
+const qText = it => `${yName(it.y)}${it.name} ${it.bk ? `第 ${it.bk} 冊 ` : ''}第 ${it.n} 題`;
 function startQueue(title, items) {
   if (!items.length) return;
   state.queue = { title, items: items.map(it => ({ y: it.y, key: it.key, id: it.id })) };
@@ -1365,11 +1400,11 @@ $('qChoices').addEventListener('click', e => {
   const paper = myIx[cur.id], owe = !!paper && paper.wrongK > (rec.pk || 0);      // 紙本檢測答錯、還沒在線上訂正
   let gain = 0, msg = ok ? '<b>答對了。</b>' : `這次選 (${c})，正解是 <b>${shown}</b>。看完詳解，下次回來再選一次。`;
   const first = !rec.a;
-  if (first) { rec.a = c; rec.ok = ok ? 1 : 0; gain = ok ? 20 : 5; }
+  if (first) { rec.a = c; rec.ok = ok ? 1 : 0; gain = ok ? XP_OK[cur.d] : 5; }
   if (ok && ((!first && rec.ok === 0 && !rec.fix) || owe)) {
     if (!first && rec.ok === 0) rec.fix = 1;
     if (owe) rec.pk = paper.wrongK;
-    gain = 15; msg = '<b>訂正成功。</b>';
+    gain = XP_FIX[cur.d]; msg = '<b>訂正成功。</b>';
   }
   saveProg();
   $('qVerdict').innerHTML = msg + (gain && state.user.role === 'student' ? `<span class="gain">+${gain} 經驗</span>` : '');
