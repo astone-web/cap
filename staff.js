@@ -59,6 +59,30 @@
   const isG9 = r => /國三|國3|九年|9年|九上|九下/.test(r.grade + ' ' + r.cls) || /^(9|九)$/.test(r.grade) || /^9\d{2}$|^9[-－]|^九/.test(r.cls);
   const clsOf = r => r.grade && r.cls && !r.cls.includes(r.grade) ? r.grade + r.cls : (r.cls || r.grade);   // 年級和班級分兩欄時接起來
   const impRows = () => !S.imp ? [] : (S.imp.g9 && S.imp.only9 ? S.imp.rows.filter(isG9) : S.imp.rows);
+  // ---- 需要注意的學生：把原因一條一條列出來 ----
+  const daysSince = t => { const d = new Date(String(t).replace(' ', 'T')); return isNaN(d) ? null : Math.floor((Date.now() - d.getTime()) / 86400000); };
+  const WATCH_RULES = ['帳號開通滿 3 天還沒登入過', '超過 7 天沒上線', '最近一次弱點檢測答對不到六成', '錯題本累積 10 題以上還沒訂正', '開通滿 7 天，作答不到 10 題'];
+  function watchOf(s) {
+    if (!s.active) return [];
+    const sum = s.sum || {}, why = [], age = s.created ? daysSince(s.created) : null, idle = s.last ? daysSince(s.last) : null;
+    if (!s.last) { if (age != null && age >= 3) why.push([3, `帳號開通 ${age} 天了，還沒登入過`]); }
+    else if (idle != null && idle >= 7) why.push([2, `已經 ${idle} 天沒上線（最後一次 ${String(s.last).slice(0, 10)}）`]);
+    if (s.test && s.test.total && s.test.right / s.test.total < 0.6) why.push([3, `最近一次檢測「${s.test.title}」答對 ${s.test.right}／${s.test.total}，不到六成${s.test.day ? '（' + s.test.day + '）' : ''}`]);
+    if ((sum.redo || 0) >= 10) why.push([2, `錯題本有 ${sum.redo} 題還沒訂正`]);
+    if (s.last && age != null && age >= 7 && (sum.done || 0) < 10) why.push([1, `開通 ${age} 天，只作答了 ${sum.done || 0} 題`]);
+    return why;
+  }
+  function watchHTML() {
+    if (!S.loaded) return '';
+    const f = S.filter;
+    const rows = S.students.filter(s => !f.campus || s.campus === f.campus).map(s => ({ s, why: watchOf(s) })).filter(x => x.why.length)
+      .sort((a, b) => b.why.reduce((m, w) => m + w[0], 0) - a.why.reduce((m, w) => m + w[0], 0) || byName(a.s, b.s));
+    return `<section class="sec watch"><h2>需要注意的學生<span>${rows.length ? `${f.campus ? f.campus + ' ' : ''}共 ${rows.length} 位` : '目前沒有'}</span></h2>
+      ${rows.length ? `<div class="watchlist">${rows.map(x => `<div class="witem"><div><a href="#staff-student-${x.s.id}"><b>${esc(x.s.name)}</b></a><small>${esc(x.s.campus || '')} ${esc(x.s.cls || '')}</small></div>
+        <ul>${x.why.map(w => `<li>${esc(w[1])}</li>`).join('')}</ul><a class="mini" href="#staff-student-${x.s.id}">看狀況</a></div>`).join('')}</div>`
+        : `<p class="wk-empty">${S.students.length ? '名單上的學生目前都沒有碰到下面的條件。' : '還沒有學生。'}</p>`}
+      <p class="hint">列入的條件：${WATCH_RULES.join('；')}。停用的帳號不列。點學生姓名可以看他每個單元的狀況。</p></section>`;
+  }
   function importHTML() {
     const m = S.imp;
     if (!m) return '';
@@ -95,7 +119,7 @@
     const sheet = list.map(s => [s.campus, s.cls, s.name, s.pin, subsText(s.subs)].join('\t')).join('\n');
     const addedHTML = S.added.length ? `<div class="addedbox"><p class="hint">剛建立 ${S.added.length} 位。把密碼抄給學生，或從下面複製整份名單。</p>
       <ul class="pins">${S.added.map(s => `<li><span>${esc(s.cls || '')} ${esc(s.name)}</span><b>${esc(s.pin)}</b></li>`).join('')}</ul></div>` : '';
-    return `<section class="sec"><h2>新增學生<span>貼上姓名，或匯入名單檔</span></h2>
+    return `${watchHTML()}<section class="sec"><h2>新增學生<span>貼上姓名，或匯入名單檔</span></h2>
       <div class="addform"><select id="adCampus" aria-label="分校">${campuses.map(c => opt(c, c, S.lastCampus || campuses[0])).join('')}</select>
       <input id="adCls" type="text" placeholder="班級，例如 國三A" aria-label="班級" value="${esc(S.lastCls == null ? '國三' : S.lastCls)}">
       ${admin ? `<div class="subbox" id="adSubs"><span>開放科目</span>${subBoxes('', S.addSubs)}</div>` : ''}

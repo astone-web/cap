@@ -52,7 +52,7 @@
     return { u, role: id[0] === 's' ? 'student' : u.role };
   }
   const local = {
-    async ping() { return { ok: true, v: 2, hasTeacher: db().teachers.length > 0 }; },
+    async ping() { return { ok: true, v: 3, hasTeacher: db().teachers.length > 0 }; },
     async setup(p) {
       const d = db(), name = cleanName(p.name);
       if (d.teachers.length) return { ok: false, error: 'setup_closed' };
@@ -98,7 +98,12 @@
     async 'students.list'(p) {
       const w = who(p.token);
       if (!w || w.role === 'student') return { ok: false, error: w ? 'forbidden' : 'auth' };
-      return { ok: true, students: db().students.map(pubS) };
+      const d = db();
+      return { ok: true, students: d.students.map(s => {
+        const o = pubS(s), last = (d.tests[s.id] || []).slice().sort((a, b) => a.k - b.k).pop();
+        o.test = last ? { k: last.k, title: last.title, right: last.right, total: last.total, day: last.day } : null;
+        return o;
+      }) };
     },
     async 'students.add'(p) {
       const w = who(p.token);

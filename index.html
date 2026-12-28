@@ -478,6 +478,12 @@ table.stu input{min-height:36px;padding:4px 8px;width:100%}
 .guide li{margin-bottom:6px;padding-left:4px}
 .guide li b{color:var(--ink);font-weight:500}
 details.guide{margin:0;padding:18px 0;border-top:0;border-bottom:1px solid var(--line)}
+/* 需要注意的學生 */
+.watchlist{display:grid;gap:10px;max-height:460px;overflow:auto}
+.witem{display:grid;grid-template-columns:150px 1fr auto;gap:8px 16px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;background:var(--card)}
+.witem small{display:block;font-size:12px;color:var(--ink-soft)}
+.witem ul{margin:0;padding-left:1.2em;font-size:14px;line-height:1.8}
+@media (max-width:560px){.witem{grid-template-columns:1fr auto}.witem ul{grid-column:1/-1;grid-row:2}}
 /* 沒開放的科目 */
 .chip.lock{opacity:.45;cursor:not-allowed;border-style:dashed}
 /* 開放科目的勾選框 */
@@ -615,6 +621,7 @@ function guideHTML(role, titled) {
     '<b>開放科目</b>：主任可以勾選每位學生開放哪幾科，沒補的科目學生點不進去。',
     '<b>印檢測卷</b>：在「弱點檢測卷」印題目卷和詳解本。題目卷最後一頁是答案卡，詳解本等學生寫完再發。',
     '<b>登錄成績</b>：把畫好的答案卡拍照或掃描上傳，選學生，結果就會記到他的帳號。',
+    '<b>需要注意的學生</b>：後台第一頁最上面會列出要留意的學生和原因，例如很久沒上線、檢測不到六成、錯題堆著沒訂正。',
     '<b>看學生狀況</b>：在名單上點學生姓名，可以看他的段位、每個單元的答對率和還沒訂正的錯題。',
     '<b>老師帳號</b>：主任在「老師帳號」新增其他老師、重設密碼。'
   ];
