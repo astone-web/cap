@@ -144,6 +144,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
       </div>
       <div class="motto" aria-hidden="true">訂正比分數更重要</div>
     </section>
+    <details class="guide" id="homeGuide"><summary>使用說明</summary><div></div></details>
     <section class="me" id="me" aria-label="我的練功紀錄">
       <div>
         <div class="eyebrow">練功等級</div>
@@ -333,12 +334,13 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
     </div>
     <form id="loginForm" autocomplete="off" style="margin-top:18px">
       <input id="liName" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="姓名" placeholder="姓名">
-      <input id="liPin" type="password" autocomplete="off" aria-label="密碼" placeholder="4 位數密碼">
+      <input id="liPin" type="password" autocomplete="off" aria-label="密碼" placeholder="密碼">
       <input id="liCode" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="啟用碼" placeholder="啟用碼（在試算表的設定分頁）" hidden>
       <button class="btn" type="submit" id="liGo">登入</button>
     </form>
     <div class="msg" id="loginMsg" role="alert"></div>
     <small id="loginNote"></small>
+    <section class="guide" id="loginGuide" aria-label="使用說明"></section>
   </div>
 </main>
 
@@ -350,6 +352,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
       <h1>老師後台</h1>
       <div class="chips" id="stTabs"></div>
     </section>
+    <details class="guide" id="stGuide"><summary>使用說明</summary><div></div></details>
     <div id="stBody"></div>
     <footer class="foot" id="stFoot"></footer>
   </div>
@@ -409,7 +412,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
 .filters,.pickrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .filters input{flex:1 1 140px}
 .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--card)}
-table.stu{width:100%;min-width:720px;border-collapse:collapse;font-size:14px}
+table.stu{width:100%;min-width:900px;border-collapse:collapse;font-size:14px}
 table.stu th{padding:10px 12px;text-align:left;font-weight:500;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);border-bottom:1px solid var(--line);white-space:nowrap}
 table.stu td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 table.stu tr:last-child td{border-bottom:0}
@@ -467,6 +470,30 @@ table.stu input{min-height:36px;padding:4px 8px;width:100%}
 .drop:focus-within{outline:2px solid var(--accent);outline-offset:3px}
 .linkbtn{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
 .hint{margin:10px 0 0;font-size:13px;color:var(--ink-soft)}
+/* 使用說明 */
+.guide{margin-top:30px;padding-top:22px;border-top:1px solid var(--line);text-align:left}
+.guide h2,.guide summary{font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.3em;margin:0}
+.guide summary{cursor:pointer;list-style-position:outside}
+.guide ol{margin:14px 0 0;padding-left:1.5em;font-size:14px;line-height:1.9;color:var(--ink-soft)}
+.guide li{margin-bottom:6px;padding-left:4px}
+.guide li b{color:var(--ink);font-weight:500}
+details.guide{margin:0;padding:18px 0;border-top:0;border-bottom:1px solid var(--line)}
+/* 沒開放的科目 */
+.chip.lock{opacity:.45;cursor:not-allowed;border-style:dashed}
+/* 開放科目的勾選框 */
+.subbox{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}
+.subbox label{display:inline-flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.subbox label{white-space:nowrap}
+.subbox input,table.stu .subbox input,.addform .subbox input{width:18px;height:18px;min-height:0;padding:0;accent-color:var(--ink)}
+table.stu td:nth-child(-n+3),table.stu td:nth-child(8){white-space:nowrap}
+table.stu tr.editing input[data-e]{width:100%;min-width:76px}
+table.stu tr.editing .subbox{margin-top:8px}
+.addform .subbox,.addform .improw{grid-column:1/-1}
+.improw{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.impbox{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:6px;background:var(--card);max-width:760px}
+.impbox table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0}
+.impbox th,.impbox td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.bulkrow{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:0 0 14px;padding:12px 14px;border:1px dashed var(--line);border-radius:6px;font-size:14px}
 .res{margin-top:22px;padding:18px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
 .who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .who img{height:56px;max-width:100%;border:1px solid var(--line);background:#fff}
@@ -569,6 +596,30 @@ const DWELL_SEC = 15, MAX_TIMES = 10;
 let prog = { xp: 0, q: {} };
 let myTests = [], myIx = {};
 const pid = (year, key, qid) => `${year}-${key}-${qid}`;
+// 開放科目：學生帳號上有設定才限制；老師、還沒登入、沒設定的學生都是五科全開
+const SUBS5 = [['chinese', '國文'], ['english', '英語'], ['math', '數學'], ['science', '自然'], ['social', '社會']];
+const openSub = key => { const u = state.user; return !u || u.role !== 'student' || !(u.subs && u.subs.length) || u.subs.includes(key); };
+const subsText = subs => (subs && subs.length) ? SUBS5.filter(p => subs.includes(p[0])).map(p => p[1]).join('、') : '全部';
+// ---------- 使用說明（登入頁、學生首頁、老師後台共用） ----------
+function guideHTML(role, titled) {
+  const steps = role === 'student' ? [
+    '<b>登入</b>：打你的姓名，加上老師發給你的密碼。密碼忘了找班上老師。',
+    '<b>找題目</b>：選年度、選科目，再點題號。顯示「未開放」的科目是你沒有補的科目。',
+    '<b>先作答再看詳解</b>：選好答案才會打開詳解。趕時間看「重點快速解」，想弄懂看「口語超詳解」。',
+    '<b>練功升段</b>：每一題停留滿 15 秒算練功 1 次，同一題最多算 10 次。練功、答對、訂正都會加經驗，段位從青銅一路升到傳說。',
+    '<b>挑難度</b>：題號上面可以選星等，★ 是基本題，★★ 是中等題，★★★ 是進階題。',
+    '<b>我的弱點</b>：在補習班寫的檢測卷，老師登錄之後會出現在這裡。每個單元的狀況和錯題也在這裡，錯的題目可以直接重考。'
+  ] : [
+    '<b>登入</b>：點「老師」，打姓名和密碼。第一次使用要由主任先建立主任帳號，會用到試算表「設定」分頁裡的啟用碼。',
+    '<b>建學生帳號</b>：在「學生名單」一行一位貼上姓名，或按「匯入名單檔」選 Excel、CSV。每位學生會拿到一組密碼，把密碼發給學生。',
+    '<b>開放科目</b>：主任可以勾選每位學生開放哪幾科，沒補的科目學生點不進去。',
+    '<b>印檢測卷</b>：在「弱點檢測卷」印題目卷和詳解本。題目卷最後一頁是答案卡，詳解本等學生寫完再發。',
+    '<b>登錄成績</b>：把畫好的答案卡拍照或掃描上傳，選學生，結果就會記到他的帳號。',
+    '<b>看學生狀況</b>：在名單上點學生姓名，可以看他的段位、每個單元的答對率和還沒訂正的錯題。',
+    '<b>老師帳號</b>：主任在「老師帳號」新增其他老師、重設密碼。'
+  ];
+  return (titled ? `<h2>${role === 'student' ? '學生' : '老師'}使用說明</h2>` : '') + '<ol>' + steps.map(t => `<li>${t}</li>`).join('') + '</ol>';
+}
 const recOf = id => prog.q[id] || (prog.q[id] = { n: 0 });
 const xpFor = L => 25 * (L - 1) * (L + 2);            // 升到第 L 級要的累積經驗：100、250、450、700…
 const levelOf = xp => { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; };
@@ -813,12 +864,15 @@ async function renderHome(key) {
   state.queue = null; state.view = null;
   const y = yearOf();
   state.sub = key || state.sub || y.subjects[0].key;
+  if (!openSub(state.sub)) state.sub = (y.subjects.find(s => openSub(s.key)) || y.subjects[0]).key;
   $('years').innerHTML = state.manifest.years.map(o =>
     `<a class="chip" aria-current="${o.year === y.year}" href="#y${o.year}-${state.sub}">${o.year} 年</a>`).join('');
   const p = state.manifest.pending;
   $('pendingNote').textContent = p.length ? `${p.join('、')} 年還缺題本，補齊後上架。` : '';
-  $('subjects').innerHTML = y.subjects.map(s =>
-    `<a class="chip" href="#y${y.year}-${s.key}" aria-current="${s.key === state.sub}">${s.name}<small>${s.done}/${s.total}</small></a>`).join('');
+  $('subjects').innerHTML = y.subjects.map(s => openSub(s.key)
+    ? `<a class="chip" href="#y${y.year}-${s.key}" aria-current="${s.key === state.sub}">${s.name}<small>${s.done}/${s.total}</small></a>`
+    : `<span class="chip lock" aria-disabled="true" title="這一科沒有開放">${s.name}<small>未開放</small></span>`).join('');
+  $('homeGuide').hidden = !!(state.user && state.user.role !== 'student');
   const data = await loadSubject(state.sub);
   const mv = mineView(), dOf = q => ({ '易': 1, '中': 2, '難': 3 })[(q.kp || {}).diff] || 2;
   const mustSub = ['math', 'english', 'science'].includes(state.sub), DL = ['', '★ C 級基本題' + (mustSub ? '（穩 B 必會）' : ''), '★★ B 級中等題', '★★★ A 級進階題'];
@@ -931,7 +985,11 @@ async function route() {
   const m = h.match(/^#y(\d+)-([a-z]+)(?:-([qn]\d+))?$/);
   try {
     if (m && yearObj(+m[1])) state.year = +m[1];
-    if (m && subMeta(m[2])) {
+    if (m && subMeta(m[2]) && !openSub(m[2])) {
+      toast('這一科沒有開放，請問班上老師。');
+      state.queue = null;
+      await renderHome();
+    } else if (m && subMeta(m[2])) {
       if (m[3]) await renderQuestion(m[2], m[3]); else await renderHome(m[2]);
     } else {
       await renderHome();
@@ -951,7 +1009,7 @@ const NINE = ['chinese', 'english', 'math', 'physchem', 'bio', 'earth', 'geo', '
 function allItems() {
   if (state.items) return state.items;
   const out = [];
-  for (const y of state.manifest.years) for (const sj of y.subjects)
+  for (const y of state.manifest.years) for (const sj of y.subjects) if (openSub(sj.key))
     for (const r of ((state.manifest.qix || {})[y.year + '-' + sj.key] || []))
       if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: +r[0].slice(1), topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
   return state.items = out;
@@ -991,7 +1049,7 @@ function renderWeak() {
   $('wkBack').hidden = !ro;
   if (ro) {
     const st = sv.student, rk = rankOf(levelOf(sv.xp || 0));
-    $('wkStudent').innerHTML = `<p class="wk-lead">${esc(st.campus || '')} ${esc(st.cls || '')}　登入密碼 <b>${esc(st.pin)}</b>　<span class="rank" style="--rc:${rk.color}"><i></i>${rk.name}</span>　${sv.xp || 0} 經驗${st.active ? '' : '　（已停用）'}</p>`;
+    $('wkStudent').innerHTML = `<p class="wk-lead">${esc(st.campus || '')} ${esc(st.cls || '')}　登入密碼 <b>${esc(st.pin)}</b>　開放科目 ${esc(subsText(st.subs))}　<span class="rank" style="--rc:${rk.color}"><i></i>${rk.name}</span>　${sv.xp || 0} 經驗${st.active ? '' : '　（已停用）'}</p>`;
   }
   $('wkStudent').hidden = !ro;
   $('wkLead').innerHTML = done.length
@@ -1103,14 +1161,15 @@ function drawLogin() {
   $('tabStu').setAttribute('aria-current', String(stu)); $('tabTea').setAttribute('aria-current', String(!stu));
   const pw = $('liPin');
   pw.value = '';
-  if (stu) { pw.maxLength = 4; pw.inputMode = 'numeric'; pw.placeholder = '4 位數密碼'; }
+  if (stu) { pw.maxLength = 8; pw.inputMode = 'numeric'; pw.placeholder = '密碼'; }
   else { pw.removeAttribute('maxlength'); pw.inputMode = 'text'; pw.placeholder = setup ? '設定密碼，至少 6 碼' : '密碼'; }
   $('liCode').hidden = !(setup && AstApi.mode === 'remote');
   $('liGo').textContent = setup ? '建立主任帳號' : '登入';
-  $('loginLead').textContent = stu ? '用老師給你的姓名和 4 位數密碼登入。'
+  $('loginLead').textContent = stu ? '用老師給你的姓名和密碼登入。'
     : setup ? '第一次使用，先建立主任帳號。之後的老師帳號和學生名單都從後台新增。' : '老師請用主任幫你建立的姓名和密碼登入。';
   $('loginNote').textContent = AstApi.mode === 'local' ? '預覽版：帳號和紀錄都存在這台裝置上，換一台裝置要重新建立。' : '忘記密碼請找班上老師。';
   $('loginMsg').textContent = '';
+  $('loginGuide').innerHTML = guideHTML(stu ? 'student' : 'teacher', true);
 }
 async function setupLogin() {
   const p = await AstApi.call('ping');
@@ -1124,7 +1183,10 @@ function applyLogin(r) {
   state.user = Object.assign({}, r.user, { role });
   prog = role === 'student' ? { xp: (r.progress && r.progress.xp) || 0, q: (r.progress && r.progress.q) || {} } : { xp: 0, q: {} };
   myTests = role === 'student' ? (r.tests || []) : []; myIx = testIndex(myTests);
-  state.view = null; state.queue = null; syncDirty = false;
+  state.view = null; state.queue = null; state.items = null; syncDirty = false;
+  document.querySelector('#homeGuide div').innerHTML = guideHTML('student');
+  document.querySelector('#stGuide div').innerHTML = guideHTML('teacher');
+  $('homeGuide').open = role === 'student' && !Object.keys(prog.q).length;
   document.body.dataset.role = role === 'student' ? 'student' : 'teacher';
   drawLevel();
 }
@@ -1136,7 +1198,7 @@ async function afterAuth(r) {
 function doLogout() {
   flushProg(true);
   AstApi.logout();
-  state.user = null; state.view = null; state.queue = null;
+  state.user = null; state.view = null; state.queue = null; state.items = null;
   prog = { xp: 0, q: {} }; myTests = []; myIx = {};
   delete document.body.dataset.role;
   if (window.Staff) { Staff.loaded = false; Staff.students = []; Staff.added = []; }

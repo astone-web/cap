@@ -1,9 +1,9 @@
 /* 老師後台：學生名單、弱點檢測卷、老師帳號。資料都走 AstApi（見 api.js）。
-   這個檔案用到 index.html 主程式裡的 $、esc、show、state、pid、summaryOf、rankOf、levelOf、renderWeak、testIndex。 */
+   這個檔案用到 index.html 主程式裡的 $、esc、show、state、pid、summaryOf、rankOf、levelOf、renderWeak、testIndex、SUBS5、subsText。 */
 (function () {
   'use strict';
   const CAMPUS = ['龜山校', '北大校'];
-  const S = { students: [], teachers: [], loaded: false, filter: { campus: '', cls: '', q: '' }, edit: '', sure: '', added: [], addMsg: '', tab: 'students', pw: '' };
+  const S = { students: [], teachers: [], loaded: false, filter: { campus: '', cls: '', q: '' }, edit: '', sure: '', added: [], addMsg: '', tab: 'students', pw: '', imp: null, addSubs: [], bulkSubs: [] };
   const api = (a, p) => AstApi.call(a, p);
   const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
   const isAdmin = () => state.user && state.user.role === 'admin';
@@ -38,68 +38,234 @@
   }
 
   // ---------- 學生名單 ----------
-  function studentsHTML() {
+  // 開放科目的勾選框。cur 是代號陣列，空的代表五科全開。
+  const subBoxes = (attrs, cur, dis) => `<span class="subbox" ${attrs}>` + SUBS5.map(p =>
+    `<label><input type="checkbox" value="${p[0]}"${(!cur || !cur.length || cur.includes(p[0])) ? ' checked' : ''}${dis ? ' disabled' : ''}>${p[1]}</label>`).join('') + '</span>';
+  // 讀勾選結果：五科全勾回 []（全部開放），一科都沒勾回 null（不接受）
+  const readBoxes = root => {
+    if (!root) return [];
+    const on = [...root.querySelectorAll('input[type=checkbox]')].filter(x => x.checked).map(x => x.value);
+    return on.length === 0 ? null : on.length === SUBS5.length ? [] : on;
+  };
+  const NO_SUB = '開放科目至少要勾一科。要讓學生完全不能用，請按「停用」。';
+  function visible() {
     const f = S.filter, all = S.students.slice().sort(byName);
     const campuses = [...new Set(CAMPUS.concat(all.map(s => s.campus).filter(Boolean)))];
     const l1 = all.filter(s => !f.campus || s.campus === f.campus);
     const classes = [...new Set(l1.map(s => s.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
     const list = l1.filter(s => (!f.cls || s.cls === f.cls) && (!f.q || s.name.includes(f.q)));
+    return { all, campuses, classes, list };
+  }
+  const isG9 = r => /國三|國3|九年|9年|九上|九下/.test(r.grade + ' ' + r.cls) || /^(9|九)$/.test(r.grade) || /^9\d{2}$|^9[-－]|^九/.test(r.cls);
+  const clsOf = r => r.grade && r.cls && !r.cls.includes(r.grade) ? r.grade + r.cls : (r.cls || r.grade);   // 年級和班級分兩欄時接起來
+  const impRows = () => !S.imp ? [] : (S.imp.g9 && S.imp.only9 ? S.imp.rows.filter(isG9) : S.imp.rows);
+  function importHTML() {
+    const m = S.imp;
+    if (!m) return '';
+    const rows = impRows(), n9 = m.rows.filter(isG9).length;
+    const head = m.rows.length
+      ? `<p><b>${esc(m.source)}</b>　讀到 ${m.rows.length} 位學生${m.header ? '' : '（沒有標題列，照「姓名、班級、分校、密碼、開放科目」的順序讀）'}</p>`
+      : `<p><b>${esc(m.source)}</b>　讀不到學生姓名。第一列請寫欄位名稱，至少要有「姓名」這一欄。</p>`;
+    const g9 = m.g9 ? `<label class="subbox"><span><input type="checkbox" id="impG9"${m.only9 ? ' checked' : ''}></span>只匯入國三（${n9} 位）</label>` : '';
+    const show = rows.slice(0, 8);
+    const table = show.length ? `<table><thead><tr><th>姓名</th><th>班級</th><th>分校</th><th>密碼</th>${isAdmin() ? '<th>開放科目</th>' : ''}</tr></thead><tbody>${show.map(r =>
+      `<tr><td>${esc(r.name)}</td><td>${esc(clsOf(r) || '（用上面選的）')}</td><td>${esc(r.campus || '（用上面選的）')}</td><td>${esc(r.pin || '自動產生')}</td>${isAdmin() ? `<td>${esc(r.subs || '（用上面勾的）')}</td>` : ''}</tr>`).join('')}</tbody></table>
+      ${rows.length > show.length ? `<p class="hint">只列出前 ${show.length} 位，其餘 ${rows.length - show.length} 位會一起建立。</p>` : ''}` : '';
+    return `<div class="impbox">${head}${g9}${table}
+      <div class="improw">${rows.length ? `<button type="button" class="btn" data-act="impgo">建立這 ${rows.length} 位的帳號</button>` : ''}<button type="button" class="mini" data-act="impno">取消</button></div></div>`;
+  }
+  function studentsHTML() {
+    const f = S.filter, { all, campuses, classes, list } = visible(), admin = isAdmin();
     const row = s => {
       const sum = s.sum || {}, rk = rankOf(levelOf(sum.xp || 0));
       if (S.edit === s.id) return `<tr class="editing"><td><input data-e="cls" value="${esc(s.cls)}" aria-label="班級" size="6"></td>
         <td><input data-e="name" value="${esc(s.name)}" aria-label="姓名" size="6"></td>
-        <td><input data-e="pin" value="${esc(s.pin)}" aria-label="4 位數密碼" inputmode="numeric" maxlength="4" size="4"></td>
-        <td colspan="4"><select data-e="campus" aria-label="分校">${campuses.map(c => opt(c, c, s.campus)).join('')}</select></td>
+        <td><input data-e="pin" value="${esc(s.pin)}" aria-label="密碼，4 到 8 位數字" inputmode="numeric" maxlength="8" size="8"></td>
+        <td colspan="5"><select data-e="campus" aria-label="分校">${campuses.map(c => opt(c, c, s.campus)).join('')}</select>${admin ? '<div>' + subBoxes('data-subs aria-label="開放科目"', s.subs) + '</div>' : ''}</td>
         <td class="act"><button type="button" class="mini" data-act="save" data-id="${s.id}">儲存</button><button type="button" class="mini" data-act="cancel">取消</button></td></tr>`;
       return `<tr class="${s.active ? '' : 'off'}"><td>${esc(s.cls || '')}<small>${esc(s.campus || '')}</small></td>
         <td><a href="#staff-student-${s.id}">${esc(s.name)}</a></td><td class="num pin">${esc(s.pin)}</td>
         <td><span class="rank" style="--rc:${rk.color}"><i></i>${rk.name}</span><small>${sum.xp || 0} 經驗</small></td>
         <td class="num">${sum.done || 0}</td><td class="num${sum.redo ? ' warn' : ''}">${sum.redo || 0}</td><td class="num">${sum.tests || 0}</td>
+        <td>${esc(subsText(s.subs))}</td>
         <td class="act"><a class="mini" href="#staff-student-${s.id}">看狀況</a><button type="button" class="mini" data-act="edit" data-id="${s.id}">編輯</button>
         <button type="button" class="mini" data-act="toggle" data-id="${s.id}">${s.active ? '停用' : '啟用'}</button>
-        <button type="button" class="mini${S.sure === s.id ? ' danger' : ''}" data-act="del" data-id="${s.id}">${S.sure === s.id ? '確定刪除' : '刪除'}</button></td></tr>`
-        + (s.last ? '' : '');
+        <button type="button" class="mini${S.sure === s.id ? ' danger' : ''}" data-act="del" data-id="${s.id}">${S.sure === s.id ? '確定刪除' : '刪除'}</button></td></tr>`;
     };
-    const sheet = list.map(s => [s.campus, s.cls, s.name, s.pin].join('\t')).join('\n');
+    const sheet = list.map(s => [s.campus, s.cls, s.name, s.pin, subsText(s.subs)].join('\t')).join('\n');
     const addedHTML = S.added.length ? `<div class="addedbox"><p class="hint">剛建立 ${S.added.length} 位。把密碼抄給學生，或從下面複製整份名單。</p>
       <ul class="pins">${S.added.map(s => `<li><span>${esc(s.cls || '')} ${esc(s.name)}</span><b>${esc(s.pin)}</b></li>`).join('')}</ul></div>` : '';
-    return `<section class="sec"><h2>新增學生<span>一行一位，密碼自動產生</span></h2>
+    return `<section class="sec"><h2>新增學生<span>貼上姓名，或匯入名單檔</span></h2>
       <div class="addform"><select id="adCampus" aria-label="分校">${campuses.map(c => opt(c, c, S.lastCampus || campuses[0])).join('')}</select>
-      <input id="adCls" type="text" placeholder="班級，例如 國三A" aria-label="班級" value="${esc(S.lastCls || '')}">
-      <textarea id="adNames" rows="5" aria-label="學生姓名，一行一位" placeholder="一行寫一位學生的姓名&#10;想自己指定密碼，就在姓名後面加逗號和 4 位數字"></textarea>
-      <button type="button" class="btn" data-act="add">建立帳號</button></div>
-      <p class="hint" role="status">${esc(S.addMsg)}</p>${addedHTML}</section>
+      <input id="adCls" type="text" placeholder="班級，例如 國三A" aria-label="班級" value="${esc(S.lastCls == null ? '國三' : S.lastCls)}">
+      ${admin ? `<div class="subbox" id="adSubs"><span>開放科目</span>${subBoxes('', S.addSubs)}</div>` : ''}
+      <textarea id="adNames" rows="5" aria-label="學生姓名，一行一位" placeholder="一行寫一位學生的姓名&#10;想自己指定密碼，就在姓名後面加逗號和 4 到 8 位數字&#10;也可以直接從 Excel 把整塊名單複製貼上"></textarea>
+      <div class="improw"><button type="button" class="btn" data-act="add">建立帳號</button>
+      <button type="button" class="btn ghost" data-act="pick">匯入名單檔（Excel、CSV）</button>
+      <button type="button" class="mini" data-act="tpl">下載範本</button>
+      <input type="file" id="adFile" accept=".xlsx,.xls,.csv,.txt" hidden aria-label="名單檔"></div></div>
+      <p class="hint" role="status">${esc(S.addMsg)}</p>${importHTML()}${addedHTML}</section>
     <section class="sec"><h2>學生名單<span>共 ${all.length} 位，目前顯示 ${list.length} 位</span></h2>
       <div class="filters"><select data-f="campus" aria-label="分校">${opt('', '全部分校', f.campus)}${campuses.map(c => opt(c, c, f.campus)).join('')}</select>
       <select data-f="cls" aria-label="班級">${opt('', '全部班級', f.cls)}${classes.map(c => opt(c, c, f.cls)).join('')}</select>
       <input data-f="q" type="search" placeholder="找姓名" aria-label="找姓名" value="${esc(f.q)}"></div>
-      ${list.length ? `<div class="tablewrap"><table class="stu"><thead><tr><th>班級</th><th>姓名</th><th>密碼</th><th>等級</th><th>作答</th><th>待訂正</th><th>檢測</th><th>操作</th></tr></thead>
+      ${admin && list.length ? `<div class="bulkrow" id="bkRow"><span>把目前顯示的 ${list.length} 位，開放科目一起設成</span>${subBoxes('id="bkSubs"', S.bulkSubs)}
+        <button type="button" class="mini${S.sure === 'bulk' ? ' danger' : ''}" data-act="bulk">${S.sure === 'bulk' ? `確定套用到 ${list.length} 位` : '套用'}</button></div>` : ''}
+      ${list.length ? `<div class="tablewrap"><table class="stu"><thead><tr><th>班級</th><th>姓名</th><th>密碼</th><th>等級</th><th>作答</th><th>待訂正</th><th>檢測</th><th>開放科目</th><th>操作</th></tr></thead>
       <tbody>${list.map(row).join('')}</tbody></table></div>
-      <details class="copybox"><summary>整份名單，可以複製貼到 Excel 或 LINE</summary><textarea readonly rows="6" aria-label="名單文字">${esc('分校\t班級\t姓名\t密碼\n' + sheet)}</textarea></details>`
-      : `<p class="wk-empty">${all.length ? '這個條件下沒有學生。' : '還沒有學生。在上面輸入姓名，按「建立帳號」，每個人會拿到一組 4 位數密碼。'}</p>`}
-      <p class="hint">學生用「姓名＋4 位數密碼」登入。同名的學生密碼不會重複。停用的帳號不能登入，紀錄還留著；刪除會連練功和檢測紀錄一起清掉。</p></section>`;
+      <details class="copybox"><summary>整份名單，可以複製貼到 Excel 或 LINE</summary><textarea readonly rows="6" aria-label="名單文字">${esc('分校\t班級\t姓名\t密碼\t開放科目\n' + sheet)}</textarea></details>`
+      : `<p class="wk-empty">${all.length ? '這個條件下沒有學生。' : '還沒有學生。在上面貼上姓名或匯入名單檔，每個人會拿到一組 4 位數密碼。'}</p>`}
+      <p class="hint">學生用「姓名＋密碼」登入，自動產生的密碼是 4 位數，自己指定可以到 8 位數。同名的學生密碼不會重複。${admin ? '開放科目由主任設定，沒開放的科目學生點不進去；老師新增的學生先五科全開。' : '開放科目由主任設定。'}停用的帳號不能登入，紀錄還留著；刪除會連練功和檢測紀錄一起清掉。</p></section>`;
+  }
+
+  // ---- 名單檔：Excel、CSV、從試算表貼上的表格，都先變成二維陣列再找欄位 ----
+  const HEADS = { name: ['姓名', '學生姓名', '學生', '名字', '中文姓名'], cls: ['班級', '班別', '年班'], grade: ['年級', '年段'], campus: ['分校', '校區', '校別'], pin: ['密碼', '登入密碼', 'PIN'], subs: ['開放科目', '科目', '補習科目', '報名科目'] };
+  function tableToRows(tbl) {
+    tbl = tbl.map(r => r.map(c => String(c == null ? '' : c).trim())).filter(r => r.some(c => c));
+    let hi = -1, map = {};
+    for (let i = 0; i < Math.min(5, tbl.length) && hi < 0; i++) {
+      const m = {};
+      tbl[i].forEach((c, j) => { const k = c.replace(/\s/g, '').toUpperCase(); for (const h in HEADS) if (m[h] == null && HEADS[h].includes(k)) m[h] = j; });
+      if (m.name != null) { hi = i; map = m; }
+    }
+    if (hi < 0) map = { name: 0, cls: 1, campus: 2, pin: 3, subs: 4 };
+    const rows = [];
+    tbl.slice(hi + 1).forEach(r => {
+      const g = k => map[k] != null ? (r[map[k]] || '') : '';
+      const name = g('name');
+      if (!name) return;
+      let pin = g('pin').replace(/\.0+$/, '');
+      if (/^\d{1,3}$/.test(pin)) pin = ('0000' + pin).slice(-4);   // Excel 把 0042 存成 42 的情況
+      rows.push({ name, cls: g('cls'), grade: g('grade'), campus: g('campus'), pin, subs: g('subs') });
+    });
+    return { rows, header: hi >= 0 };
+  }
+  function parseCSV(text) {
+    const first = text.split(/\r?\n/, 1)[0] || '';
+    const sep = (first.match(/\t/g) || []).length >= (first.match(/,/g) || []).length && first.includes('\t') ? '\t' : ',';
+    const out = [];
+    let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"' && cell === '') q = true;
+      else if (c === sep) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); out.push(row); }
+    return out;
+  }
+  const loadXLSX = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload = () => ok(); s.onerror = () => no(new Error('xlsx'));
+    document.head.appendChild(s);
+  });
+  async function readRoster(file) {
+    const buf = new Uint8Array(await file.arrayBuffer());
+    if ((buf[0] === 0x50 && buf[1] === 0x4b) || (buf[0] === 0xd0 && buf[1] === 0xcf)) {      // xlsx 是 zip，xls 是 OLE
+      await loadXLSX();
+      const wb = XLSX.read(buf, { type: 'array' });
+      return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+    }
+    let text = new TextDecoder('utf-8').decode(buf);
+    if (text.includes('\uFFFD')) { try { text = new TextDecoder('big5').decode(buf); } catch (e) {} }   // 舊版 Excel 存的 CSV 是 Big5
+    return parseCSV(text.replace(/^\uFEFF/, ''));
+  }
+  function setImport(tbl, source) {
+    const t = tableToRows(tbl);
+    const n9 = t.rows.filter(isG9).length;
+    S.imp = { rows: t.rows, header: t.header, source, g9: n9 > 0 && n9 < t.rows.length, only9: true };
+    S.added = []; S.addMsg = '';
+  }
+  async function pickFile(file) {
+    if (!file) return;
+    S.addMsg = '讀取中…'; draw();
+    try { setImport(await readRoster(file), file.name); }
+    catch (e) { S.imp = null; S.addMsg = e && e.message === 'xlsx' ? '讀 Excel 的元件載入不了，請檢查網路，或把檔案另存成 CSV 再匯入。' : '這個檔案讀不出來，請確認是 Excel 或 CSV 檔。'; }
+    draw();
+  }
+  function downloadTemplate() {
+    const csv = '\uFEFF姓名,班級,分校,密碼,開放科目\r\n王小明,國三A,龜山校,,\r\n陳小華,國三A,龜山校,,數學、自然\r\n林大同,國三B,北大校,,國文、英語、數學\r\n';
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    a.download = '學生名單範本.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  // 送出一批學生。超過 200 位就分批送。
+  async function sendStudents(items) {
+    const added = [], bad = [];
+    for (let i = 0; i < items.length; i += 200) {
+      const part = items.slice(i, i + 200);
+      const r = await api('students.add', { items: part });
+      if (!r.ok) return { ok: false, r, added };
+      added.push(...r.added);
+      (r.errors || []).forEach(e => bad.push(`「${part[e.i].name || '空白'}」${errText(e)}`));
+    }
+    return { ok: true, added, bad };
+  }
+  async function finishAdd(res) {
+    if (!res.ok) { S.addMsg = (res.added.length ? `已建立 ${res.added.length} 位，後面的沒送出去：` : '') + errText(res.r); S.added = res.added; }
+    else { S.added = res.added; S.addMsg = res.bad.length ? `有 ${res.bad.length} 位沒建立：${res.bad.join(' ')}` : ''; }
+    S.loaded = false;
+    await S.ensureStudents(true);
+    draw();
+  }
+  function formDefaults() {
+    const campus = $('adCampus').value, cls = $('adCls').value.trim();
+    S.lastCampus = campus; S.lastCls = cls;
+    const subs = isAdmin() ? readBoxes($('adSubs')) : undefined;
+    if (subs) S.addSubs = subs;
+    return { campus, cls, subs };
   }
   async function addStudents() {
-    const campus = $('adCampus').value, cls = $('adCls').value.trim();
-    const lines = $('adNames').value.split(/\n/).map(x => x.trim()).filter(Boolean);
-    S.lastCampus = campus; S.lastCls = cls;
+    const d = formDefaults(), text = $('adNames').value;
+    if (d.subs === null) { S.addMsg = NO_SUB; return draw(); }
+    if (text.includes('\t')) { setImport(parseCSV(text), '貼上的表格'); $('adNames').value = ''; return draw(); }   // 從 Excel 貼上的整塊名單
+    const lines = text.split(/\n/).map(x => x.trim()).filter(Boolean);
     if (!lines.length) { S.addMsg = '先在框裡寫學生姓名，一行一位。'; return draw(); }
-    const items = lines.map(l => { const m = l.split(/[,，\t]/).map(x => x.trim()); return { name: m[0], pin: m[1] || '', cls, campus }; });
-    const r = await api('students.add', { items });
-    if (!r.ok) { S.addMsg = errText(r); return draw(); }
-    S.added = r.added; S.loaded = false;
-    const bad = (r.errors || []).map(e => `「${items[e.i].name || '空白'}」${errText(e)}`);
-    S.addMsg = bad.length ? `有 ${bad.length} 位沒建立：${bad.join(' ')}` : '';
+    const items = lines.map(l => { const m = l.split(/[,，]/).map(x => x.trim()); const it = { name: m[0], pin: m[1] || '', cls: d.cls, campus: d.campus }; if (d.subs) it.subs = d.subs; return it; });
+    S.imp = null;
+    await finishAdd(await sendStudents(items));
+  }
+  async function importGo() {
+    const d = formDefaults();
+    if (d.subs === null) { S.addMsg = NO_SUB; return draw(); }
+    const items = impRows().map(r => {
+      const it = { name: r.name, pin: r.pin, cls: clsOf(r) || d.cls, campus: r.campus || d.campus };
+      if (isAdmin()) it.subs = r.subs ? r.subs : d.subs;
+      return it;
+    });
+    S.imp = null; S.addMsg = `建立中，共 ${items.length} 位…`; draw();
+    await finishAdd(await sendStudents(items));
+  }
+  async function bulkSubs() {
+    const subs = readBoxes($('bkSubs'));
+    if (subs === null) { S.addMsg = NO_SUB; S.sure = ''; return draw(); }
+    S.bulkSubs = subs;
+    if (S.sure !== 'bulk') { S.sure = 'bulk'; return draw(); }
+    S.sure = '';
+    const ids = visible().list.map(s => s.id);
+    const r = await api('students.subs', { ids, subs });
+    S.addMsg = r.ok ? `已把 ${r.n} 位的開放科目設成：${subsText(subs)}。` : errText(r);
     await S.ensureStudents(true);
     draw();
   }
   async function studentAct(act, id, tr) {
     S.addMsg = '';
+    if (act === 'pick') { $('adFile').value = ''; return $('adFile').click(); }
+    if (act === 'tpl') return downloadTemplate();
+    if (act === 'impno') { S.imp = null; return draw(); }
+    if (act === 'impgo') return importGo();
+    if (act === 'bulk') return bulkSubs();
     if (act === 'edit') { S.edit = id; S.sure = ''; return draw(); }
     if (act === 'cancel') { S.edit = ''; return draw(); }
     if (act === 'save') {
       const patch = {};
       tr.querySelectorAll('[data-e]').forEach(el => { patch[el.dataset.e] = el.value.trim(); });
+      const box = tr.querySelector('[data-subs]');
+      if (box) { const subs = readBoxes(box); if (subs === null) { S.addMsg = NO_SUB; return draw(); } patch.subs = subs; }
       const r = await api('students.update', { id, patch });
       if (!r.ok) { S.addMsg = errText(r); return draw(); }
       S.edit = '';
@@ -116,7 +282,6 @@
     await S.ensureStudents(true);
     draw();
   }
-
   // ---------- 弱點檢測卷 ----------
   // 正式站的 PDF 有加密，點了才解開（index.html 的 a[data-pdf]）；預覽版直接連檔案
   const pdfLink = (path, label) => state.manifest.enc
@@ -128,12 +293,17 @@
     let h = `<section class="sec"><h2>弱點檢測卷<span>題目取自 111～115 年會考</span></h2>
       <p class="hint" style="margin:0 0 14px">每一份有「題目卷」和「詳解本」兩個 PDF，分開印。題目卷最後一頁是答案卡；詳解本寫完再發。數學、英語、自然另外有「穩 B 必會題」，收的是難度標成基本題的題目。</p>
       <ol class="flow"><li data-n="01">印出題目卷，最後一頁是答案卡</li><li data-n="02">學生作答、畫卡</li><li data-n="03">把答案卡拍照或掃描上傳</li><li data-n="04">選學生，記到他的帳號</li></ol>`;
+    const item = p => `<div class="pitem"><div><b>${esc(p.title)}</b><small>${p.items.length} 題　卷號 ${p.code}</small></div>
+         <div class="pbtns">${p.pdf ? pdfLink(p.pdf, '題目卷') : ''}${p.sol ? pdfLink(p.sol, '詳解本') : ''}<a class="btn" href="#exam-${p.code}">掃描對答</a></div></div>`;
+    // 累積範圍卷（book 8）：跨冊、自然還跨生物和理化，另外排在最前面
+    const range = papers.filter(p => p.book === 8).sort((a, b) => a.code - b.code);
+    if (range.length) h += `<h3 class="wk-sub">累積範圍卷</h3>
+      <p class="hint" style="margin:0 0 12px">第 1～2 冊、第 1～3 冊、第 1～4 冊各一張，暑假用來看國一、國二的內容哪裡還沒補起來。自然的 1～2 冊是生物，1～3、1～4 冊加上理化。</p>
+      <div class="plist">${range.map(item).join('')}</div>`;
     for (const sk of order) {
-      const ps = papers.filter(p => (p.sub || '') === sk).sort((a, b) => a.code - b.code);
+      const ps = papers.filter(p => p.book !== 8 && (p.sub || '') === sk).sort((a, b) => a.code - b.code);
       if (!ps.length) continue;
-      h += `<h3 class="wk-sub">${esc(subs[sk] || '樣卷')}</h3><div class="plist">` + ps.map(p =>
-        `<div class="pitem"><div><b>${esc(p.title)}</b><small>${p.items.length} 題　卷號 ${p.code}</small></div>
-         <div class="pbtns">${p.pdf ? pdfLink(p.pdf, '題目卷') : ''}${p.sol ? pdfLink(p.sol, '詳解本') : ''}<a class="btn" href="#exam-${p.code}">掃描對答</a></div></div>`).join('') + '</div>';
+      h += `<h3 class="wk-sub">${esc(subs[sk] || '樣卷')}</h3><div class="plist">` + ps.map(item).join('') + '</div>';
     }
     return h + `<p class="hint">國文和英語的會考題大多不分冊，所以照能力出卷。題數不到 20 題的冊別，是五年會考在那一冊只考了那麼多題；超過 25 題的冊別分成 A、B、C 卷。</p></section>`;
   }
@@ -220,5 +390,12 @@
   };
   document.addEventListener('change', onFilter);
   document.addEventListener('input', onFilter);
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.id === 'adFile') pickFile(t.files && t.files[0]);
+    else if (t.id === 'impG9' && S.imp) { S.imp.only9 = t.checked; draw(); }
+    else if (t.closest && t.closest('#adSubs')) { const v = readBoxes($('adSubs')); if (v) S.addSubs = v; }
+    else if (t.closest && t.closest('#bkSubs') && S.sure === 'bulk') { S.sure = ''; S.bulkSubs = readBoxes($('bkSubs')) || S.bulkSubs; draw(); }
+  });
   window.Staff = S;
 })();

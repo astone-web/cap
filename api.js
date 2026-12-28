@@ -26,7 +26,16 @@
     return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
   }
   const pubT = t => ({ id: t.id, name: t.name, role: t.role, campus: t.campus, active: t.active });
-  const pubS = s => ({ id: s.id, name: s.name, cls: s.cls, campus: s.campus, pin: s.pin, active: s.active, created: s.created, sum: s.sum || emptySum(), last: s.last || '' });
+  // 開放科目：代號或中文都收，整理成固定順序；五科全選或空白都存成 []（全部開放）
+  const SUBS = [['chinese', '國文'], ['english', '英語'], ['math', '數學'], ['science', '自然'], ['social', '社會']];
+  const SUB_ALIAS = { '英文': 'english', '國語': 'chinese', '理化': 'science', '生物': 'science', '地科': 'science', '地理': 'social', '歷史': 'social', '公民': 'social' };
+  const subsNorm = v => {
+    const list = Array.isArray(v) ? v : String(v == null ? '' : v).split(/[、,，;；\s\/|]+/), on = {};
+    list.forEach(x => { x = String(x || '').trim(); if (SUB_ALIAS[x]) on[SUB_ALIAS[x]] = 1; SUBS.forEach(q => { if (x === q[0] || x === q[1]) on[q[0]] = 1; }); });
+    const out = SUBS.map(q => q[0]).filter(k => on[k]);
+    return out.length === SUBS.length ? [] : out;
+  };
+  const pubS = s => ({ id: s.id, name: s.name, cls: s.cls, campus: s.campus, pin: s.pin, active: s.active, created: s.created, sum: s.sum || emptySum(), last: s.last || '', subs: s.subs || [] });
   function newPin(d, name, skipId) {
     for (let i = 0; i < 400; i++) {
       const pin = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
@@ -43,7 +52,7 @@
     return { u, role: id[0] === 's' ? 'student' : u.role };
   }
   const local = {
-    async ping() { return { ok: true, v: 1, hasTeacher: db().teachers.length > 0 }; },
+    async ping() { return { ok: true, v: 2, hasTeacher: db().teachers.length > 0 }; },
     async setup(p) {
       const d = db(), name = cleanName(p.name);
       if (d.teachers.length) return { ok: false, error: 'setup_closed' };
@@ -99,10 +108,11 @@
         const name = cleanName(it.name);
         if (!name) return errors.push({ i, error: 'bad_name' });
         let pin = it.pin == null || it.pin === '' ? '' : String(it.pin);
-        if (pin && !/^\d{4}$/.test(pin)) return errors.push({ i, error: 'bad_pin' });
+        if (pin && !/^\d{4,8}$/.test(pin)) return errors.push({ i, error: 'bad_pin' });
         if (pin && d.students.some(s => s.name === name && s.pin === pin)) return errors.push({ i, error: 'dup' });
         if (!pin) pin = newPin(d, name);
-        const s = { id: 's' + (++d.seq.s), name, cls: cleanName(it.cls), campus: cleanName(it.campus), pin, active: true, created: today(), sum: emptySum(), last: '' };
+        const s = { id: 's' + (++d.seq.s), name, cls: cleanName(it.cls), campus: cleanName(it.campus), pin, active: true, created: today(), sum: emptySum(), last: '',
+          subs: w.role === 'admin' && it.subs != null ? subsNorm(it.subs) : [] };
         d.students.push(s); added.push(pubS(s));
       });
       commit();
@@ -115,14 +125,26 @@
       if (!s) return { ok: false, error: 'not_found' };
       const name = pt.name != null ? cleanName(pt.name) : s.name, pin = pt.pin != null ? String(pt.pin) : s.pin;
       if (!name) return { ok: false, error: 'bad_name' };
-      if (!/^\d{4}$/.test(pin)) return { ok: false, error: 'bad_pin' };
+      if (!/^\d{4,8}$/.test(pin)) return { ok: false, error: 'bad_pin' };
+      if (pt.subs != null && w.role !== 'admin') return { ok: false, error: 'forbidden' };
       if (d.students.some(x => x.id !== s.id && x.name === name && x.pin === pin)) return { ok: false, error: 'dup' };
       s.name = name; s.pin = pin;
       if (pt.cls != null) s.cls = cleanName(pt.cls);
       if (pt.campus != null) s.campus = cleanName(pt.campus);
       if (pt.active != null) s.active = !!pt.active;
+      if (pt.subs != null) s.subs = subsNorm(pt.subs);
       commit();
       return { ok: true, student: pubS(s) };
+    },
+    async 'students.subs'(p) {
+      const w = who(p.token);
+      if (!w || w.role !== 'admin') return { ok: false, error: w ? 'forbidden' : 'auth' };
+      if (!Array.isArray(p.ids)) return { ok: false, error: 'bad_request' };
+      const d = db(), subs = subsNorm(p.subs);
+      let n = 0;
+      d.students.forEach(s => { if (p.ids.includes(s.id)) { s.subs = subs; n++; } });
+      commit();
+      return { ok: true, n };
     },
     async 'students.remove'(p) {
       const w = who(p.token);
@@ -236,7 +258,7 @@
       return ({
         bad_login: '姓名或密碼不對，再確認一次。', locked: `試太多次了，請等 ${Math.ceil(((r && r.wait) || 300) / 60)} 分鐘再試。`,
         inactive: '這個帳號已經停用，請找老師。', auth: '登入過期了，請重新登入。', forbidden: '這個帳號沒有這個權限。',
-        not_found: '找不到這筆資料，可能已經被刪掉。', dup: '已經有同名又同密碼的人，請換一個密碼。', bad_pin: '密碼要是 4 位數字。',
+        not_found: '找不到這筆資料，可能已經被刪掉。', dup: '已經有同名又同密碼的人，請換一個密碼。', bad_pin: '密碼要是 4 到 8 位數字。',
         bad_name: '姓名不能空白。', weak_password: '老師密碼至少 6 碼。', setup_closed: '主任帳號已經建立過了，請直接登入。',
         network: '連不上伺服器，請檢查網路後再試。', bad_request: '這個功能目前不能用。'
       })[(r && r.error) || ''] || '出了點問題，請再試一次。';
