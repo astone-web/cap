@@ -1064,7 +1064,7 @@ function simHTML(q) {
 }
 // 自編題（模考練功）是文字題：題幹段落、表格、用程式畫的圖、四個選項
 function rich(text, figs) {
-  let h = inline(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/__([^_]+)__/g, '<u>$1</u>');
+  let h = inline(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\*([^*\s][^*]*)\*/g, '<i>$1</i>').replace(/__([^_]+)__/g, '<u>$1</u>');
   h = h.replace(/＿+(?:\((\d+)\)＿+)?/g, (m, n) => `<span class="tx-blank">${n || ''}</span>`);
   return h.replace(/\{\{([A-Za-z0-9_-]+)\}\}/g, (m, n) => figs && figs[n] ? `<span class="tx-fig">${figs[n]}</span>` : '');
 }
