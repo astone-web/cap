@@ -38,6 +38,35 @@
     return out.length === SUBS.length ? [] : out;
   };
   const pubS = s => ({ id: s.id, name: s.name, cls: s.cls, campus: s.campus, pin: s.pin, active: s.active, created: s.created, sum: s.sum || emptySum(), last: s.last || '', subs: s.subs || [] });
+  // 同屆：從班級文字看年級，國三 9、國二 8、國一 7、看不出來 0。後端 Code.gs 的 gradeOf_ 是同一套規則，要改兩邊一起改。
+  function gradeOf(cls) {
+    const s = String(cls == null ? '' : cls).replace(/[\uFF10-\uFF19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\s\u3000]/g, '');
+    for (const [g, a, b] of [[9, '三', '九'], [8, '二', '八'], [7, '一', '七']]) {
+      const n = g - 6;
+      if (s.includes('國' + a) || s.includes('國' + n) || s.includes('初' + a)) return g;
+      if (s.includes(b + '年') || s.includes(b + '上') || s.includes(b + '下') || s.includes(a + '年')) return g;
+      if (s[0] === b) return g;
+      if (new RegExp('^[' + g + n + '](年|班|[-－_]|$|\\d{2}(班|$))').test(s)) return g;
+    }
+    return 0;
+  }
+  // 某一屆啟用中的學生依經驗值排名，同分同名次（1、2、2、4）
+  function ranking(list, grade) {
+    const out = list.filter(s => s.active && gradeOf(s.cls) === grade)
+      .map(s => ({ id: s.id, seq: +String(s.id).replace(/\D/g, '') || 0, name: s.name, cls: s.cls || '', campus: s.campus || '', xp: Math.max(0, (s.sum && s.sum.xp) || 0) }))
+      .sort((a, b) => (b.xp - a.xp) || (a.seq - b.seq));
+    let pos = 0, prev = -1;
+    out.forEach((x, i) => { if (x.xp !== prev) { pos = i + 1; prev = x.xp; } x.pos = pos; });
+    out.grade = grade;
+    return out;
+  }
+  function rankBrief(list, id) {
+    const i = list.findIndex(x => x.id === id);
+    if (i < 0) return { grade: list.grade, pos: 0, total: list.length, up: 0 };
+    const ahead = list.slice(0, i).reverse().find(x => x.xp > list[i].xp);
+    return { grade: list.grade, pos: list[i].pos, total: list.length, up: ahead ? ahead.xp - list[i].xp : 0 };
+  }
+  const myRank = s => rankBrief(ranking(db().students, gradeOf(s.cls)), s.id);
   function newPin(d, name, skipId) {
     for (let i = 0; i < 400; i++) {
       const pin = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
@@ -54,7 +83,7 @@
     return { u, role: id[0] === 's' ? 'student' : u.role };
   }
   const local = {
-    async ping() { return { ok: true, v: 5, hasTeacher: db().teachers.length > 0, site: false }; },
+    async ping() { return { ok: true, v: 6, hasTeacher: db().teachers.length > 0, site: false }; },
     async setup(p) {
       const d = db(), name = cleanName(p.name);
       if (d.teachers.length) return { ok: false, error: 'setup_closed' };
@@ -80,13 +109,13 @@
       if (!s) return { ok: false, error: 'bad_login' };
       if (!s.active) return { ok: false, error: 'inactive' };
       s.last = nowText(); commit();
-      return { ok: true, token: 'local.' + s.id, user: pubS(s), pass: '', progress: d.prog[s.id] || { xp: 0, q: {} }, tests: d.tests[s.id] || [] };
+      return { ok: true, token: 'local.' + s.id, user: pubS(s), rank: myRank(s), pass: '', progress: d.prog[s.id] || { xp: 0, q: {} }, tests: d.tests[s.id] || [] };
     },
     async me(p) {
       const w = who(p.token);
       if (!w) return { ok: false, error: 'auth' };
       const d = db();
-      if (w.role === 'student') return { ok: true, user: pubS(w.u), pass: '', progress: d.prog[w.u.id] || { xp: 0, q: {} }, tests: d.tests[w.u.id] || [] };
+      if (w.role === 'student') return { ok: true, user: pubS(w.u), rank: myRank(w.u), pass: '', progress: d.prog[w.u.id] || { xp: 0, q: {} }, tests: d.tests[w.u.id] || [] };
       return { ok: true, user: pubT(w.u), pass: '' };
     },
     async saveProgress(p) {
@@ -95,7 +124,20 @@
       const d = db();
       d.prog[w.u.id] = { xp: p.progress.xp || 0, q: p.progress.q || {} };
       w.u.sum = Object.assign(emptySum(), p.sum || {}); w.u.last = nowText(); commit();
-      return { ok: true };
+      return { ok: true, rank: myRank(w.u) };
+    },
+    async rank(p) {
+      const w = who(p.token);
+      if (!w) return { ok: false, error: 'auth' };
+      const stu = w.role === 'student', grade = stu ? gradeOf(w.u.cls) : (p.grade == null ? 9 : (parseInt(p.grade, 10) || 0));
+      const list = ranking(db().students, grade), mine = stu ? list.findIndex(x => x.id === w.u.id) : -1;
+      const pub = (x, i) => Object.assign({ pos: x.pos, name: x.name, cls: x.cls, campus: x.campus, xp: x.xp }, i === mine ? { me: true } : {});
+      const out = { ok: true, grade, total: list.length, top: (stu ? list.slice(0, 30) : list).map(pub) };
+      if (stu) {
+        out.me = rankBrief(list, w.u.id);
+        if (mine >= 30) { const from = Math.max(30, mine - 2); out.near = list.slice(from, mine + 3).map((x, k) => pub(x, from + k)); }
+      }
+      return out;
     },
     async 'students.list'(p) {
       const w = who(p.token);
@@ -273,6 +315,7 @@
 
   const api = {
     mode: cfg.api ? 'remote' : 'local',
+    gradeOf, ranking,
     token: (ls.get(SKEY) || {}).token || '',
     // 通關密碼：這台裝置打對過一次就記住，登入時自動帶上；主任改了之後伺服器會說不對，再請使用者重打
     site() { const v = ls.get(SITEKEY); return (v && typeof v.code === 'string') ? v.code : ''; },
