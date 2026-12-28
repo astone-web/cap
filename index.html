@@ -56,7 +56,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
 <header class="bar">
   <div class="wrap">
     <a class="brand" href="#" aria-label="回到選題首頁">亞斯大文教</a>
-    <nav class="nav" id="nav" hidden aria-label="主選單"><a href="#" id="navHome">歷屆解析</a><a href="#weak" id="navWeak">我的弱點</a><a href="#rank" id="navRank">排行榜</a><a href="#staff" id="navStaff" hidden>老師後台</a><button type="button" id="navOut">登出</button></nav>
+    <nav class="nav" id="nav" hidden aria-label="主選單"><a href="#" id="navHome">歷屆解析</a><a href="#weak" id="navWeak">我的弱點</a><a href="#mock" id="navMock" hidden>模考練功</a><a href="#rank" id="navRank">排行榜</a><a href="#staff" id="navStaff" hidden>老師後台</a><button type="button" id="navOut">登出</button></nav>
     <a class="lvpill" id="lvPill" href="#rank" hidden aria-label="我的段位和同屆排名，點了看排行榜"><span id="lvWho"></span><span class="lvrk" id="lvText"></span><span class="lvpos" id="lvPos"></span><i><u id="lvBar" style="width:0"></u></i></a>
   </div>
 </header>
@@ -168,7 +168,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
     <section class="step">
       <div class="no">01</div>
       <div>
-        <h2>年度</h2>
+        <h2 id="yearsTitle">年度</h2>
         <div class="chips" id="years"></div>
         <p class="note" id="pendingNote"></p>
       </div>
@@ -192,7 +192,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
         <p class="note" id="subjectNote"></p>
       </div>
     </section>
-    <footer class="foot">試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。</footer>
+    <footer class="foot" data-src>試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。</footer>
   </div>
 </main>
 
@@ -208,6 +208,26 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
 .sec>h2 span{font-family:var(--body);font-size:12px;font-weight:400;letter-spacing:.14em;color:var(--ink-soft)}
 .paper{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:zoom-in}
 .paper+.paper{margin-top:12px}
+.paper.tx{cursor:auto;padding:20px 22px;font-size:17px;line-height:1.9;color:#111;text-align:left}
+.paper.tx p{margin:0 0 10px}
+.paper.tx p:last-child{margin-bottom:0}
+.paper.tx u{text-underline-offset:4px}
+.tx-figrow{margin:12px 0;text-align:center}
+.tx-fig{display:inline-block;max-width:100%;vertical-align:middle}
+.tx-fig svg{display:block;max-width:100%;height:auto}
+.tx-tablewrap{margin:12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tx-table{border-collapse:collapse;margin:0 auto;font-size:16px;line-height:1.6;background:#fff}
+.tx-table th,.tx-table td{border:1.2px solid #222;padding:8px 14px;text-align:center;vertical-align:middle}
+.tx-table th{background:#f3f1ea;font-weight:600}
+.tx-table th:first-child,.tx-table td:first-child{white-space:nowrap}
+.tx-table td:not(:first-child){text-align:left}
+.tx-table.num td:not(:first-child){text-align:center}
+.tx-opts{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.tx-opts li:has(.mfrac){padding:5px 0}
+.tx-opts li{display:flex;gap:10px;align-items:baseline}
+.tx-opts li b{font-weight:500;flex:none}
+.tx-opts .tx-fig svg{max-height:150px;width:auto}
+@media (max-width:560px){.paper.tx{padding:16px 16px;font-size:16px}}
 @media (max-width:560px){.paper{width:calc(100% + 40px);margin-left:-20px;margin-right:-20px;padding:10px 6px;border-left:0;border-right:0;border-radius:0}}
 .crop{display:block;overflow:hidden;margin:0 auto}
 .crop img{display:block;max-width:none;height:auto}
@@ -305,7 +325,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
     <div id="qReveal" hidden>
     <section class="sec" id="secAnswer">
       <h2>正解</h2>
-      <div class="answer"><div class="seal" id="qSeal"></div><p>心測中心公布的參考答案</p></div>
+      <div class="answer"><div class="seal" id="qSeal"></div><p id="qAnsSrc">心測中心公布的參考答案</p></div>
     </section>
     <section class="sec">
       <h2>重點快速解<span>30 秒看完</span></h2>
@@ -324,7 +344,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
       <a class="btn ghost" id="qPrev" href="#">上一題</a>
       <a class="btn" id="qNext" href="#">下一題</a>
     </nav>
-    <footer class="foot">試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。</footer>
+    <footer class="foot" data-src>試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。</footer>
   </div>
 </main>
 
@@ -916,7 +936,14 @@ function startDwell(id) {
 
 // ---------- 資料 ----------
 const yearObj = y => state.manifest.years.find(o => o.year === y);
-const yearOf = () => yearObj(state.year) || state.manifest.years[0];
+// 模考練功（亞斯大自編題）在資料裡也是一種「年度」，year 從 901 起跳、mock=1；draft=1 的還沒審過，只給老師看
+const isStudent = () => !!state.user && state.user.role === 'student';
+const canSee = o => !!o && !(o.draft && isStudent());
+const mockYears = () => state.manifest.years.filter(o => o.mock && canSee(o));
+const yearOf = () => { const o = yearObj(state.year); return canSee(o) ? o : state.manifest.years.find(x => !x.mock); };
+const SRC_CAP = '試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。', SRC_MOCK = '模考練功的題目、圖表和解析都是亞斯大文教自己編寫的。';
+const setSrc = mock => document.querySelectorAll('footer[data-src]').forEach(f => { f.textContent = mock ? SRC_MOCK : SRC_CAP; });
+const yName = y => { const o = yearObj(y); return o && o.mock ? o.name : `${y} 年`; };
 const subMeta = key => yearOf().subjects.find(s => s.key === key);
 async function loadSubject(key) {
   const ck = yearOf().year + '-' + key;
@@ -978,7 +1005,10 @@ function show(id) {
   if (id !== 'question') stopDwell();
   const inStaff = id === 'staff' || id === 'grade' || (id === 'weak' && !!state.view);
   $('navWeak').hidden = teacher; $('navStaff').hidden = !teacher;
-  $('navHome').setAttribute('aria-current', String(!inStaff && id !== 'weak' && id !== 'rank'));
+  const inMock = !inStaff && (id === 'home' || id === 'question') && !!state.manifest && !!yearOf().mock;
+  $('navMock').hidden = !state.user || !state.manifest || !mockYears().some(y => y.subjects.some(sj => openSub(sj.key)));
+  $('navMock').setAttribute('aria-current', String(inMock));
+  $('navHome').setAttribute('aria-current', String(!inStaff && !inMock && id !== 'weak' && id !== 'rank'));
   $('navRank').setAttribute('aria-current', String(id === 'rank'));
   $('navWeak').setAttribute('aria-current', String(id === 'weak' && !state.view));
   $('navStaff').setAttribute('aria-current', String(inStaff));
@@ -986,7 +1016,7 @@ function show(id) {
 const topicName = id => { const t = state.manifest.topics[id]; return t ? t[0].replace(/（.*$/, '') : ''; };
 // 數學排版元件沒載入時，把算式改成看得懂的純文字
 function plainMath(s) {
-  return s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\sqrt\{([^{}]+)\}/g, '√$1')
+  return s.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\sqrt\{([^{}]+)\}/g, '√$1').replace(/\\square/g, '□')
     .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\angle\s*/g, '∠').replace(/\^\\circ/g, '°')
     .replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\\[,;! ]/g, ' ')
     .replace(/\\overline\{([^{}]+)\}/g, '$1').replace(/\\(?:text|mathrm)\{([^{}]+)\}/g, '$1')
@@ -1016,9 +1046,22 @@ function vizHTML(q) {
 function simHTML(q) {
   let h = '';
   if (q.try) h += `<p class="sublabel">再練一題（亞斯大自編）</p><div class="try">${q.try.map(t => `<p>${inline(t)}</p>`).join('')}<details><summary>看答案</summary>${(q.tryans || []).map(t => `<p>${inline(t)}</p>`).join('')}</details></div>`;
-  if (q.sim) h += `<p class="sublabel" style="margin-top:18px">歷屆會考同一個知識點的題目</p><ul class="simlist">${q.sim.map(o =>
-    `<li><a href="#y${o.y}-${o.key}-${o.id}"><span>${o.y} 年 ${esc(o.name)} ${o.nc ? '非選 ' : ''}第 ${o.n} 題</span><small>${esc(o.kp)}</small></a></li>`).join('')}</ul>`;
+  const sim = (q.sim || []).filter(o => canSee(yearObj(o.y)) && openSub(o.key));
+  if (sim.length) h += `<p class="sublabel" style="margin-top:18px">同一個知識點的其他題目</p><ul class="simlist">${sim.map(o =>
+    `<li><a href="#y${o.y}-${o.key}-${o.id}"><span>${yName(o.y)} ${esc(o.name)} ${o.nc ? '非選 ' : ''}第 ${o.n} 題</span><small>${esc(o.kp)}</small></a></li>`).join('')}</ul>`;
   return h;
+}
+// 自編題（模考練功）是文字題：題幹段落、表格、用程式畫的圖、四個選項
+function rich(text, figs) {
+  let h = inline(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/__([^_]+)__/g, '<u>$1</u>');
+  return h.replace(/\{\{([A-Za-z0-9_-]+)\}\}/g, (m, n) => figs && figs[n] ? `<span class="tx-fig">${figs[n]}</span>` : '');
+}
+function txHTML(tx) {
+  const blocks = tx.stem.map(b => typeof b === 'string'
+    ? (/^\{\{[A-Za-z0-9_-]+\}\}$/.test(b) ? `<div class="tx-figrow">${rich(b, tx.figs)}</div>` : `<p>${rich(b, tx.figs)}</p>`)
+    : `<div class="tx-tablewrap"><table class="tx-table${b.t.slice(1).every(r => r.slice(1).every(c => c.replace(/\$[^$]*\$/g, '0').length <= 8)) ? ' num' : ''}"><thead><tr>${b.t[0].map(c => `<th>${rich(c, tx.figs)}</th>`).join('')}</tr></thead><tbody>${b.t.slice(1).map(r => `<tr>${r.map(c => `<td>${rich(c, tx.figs)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`).join('');
+  const opts = tx.opts ? `<ol class="tx-opts">${tx.opts.map((o, i) => `<li><b>(${'ABCD'[i]})</b><span>${rich(o, tx.figs)}</span></li>`).join('')}</ol>` : '';
+  return `<div class="paper tx">${blocks}${opts}</div>`;
 }
 function para(text, ans) {
   let html = inline(text);
@@ -1035,11 +1078,14 @@ async function renderHome(key) {
   state.queue = null; state.view = null;
   const y = yearOf();
   state.sub = key || state.sub || y.subjects[0].key;
-  if (!openSub(state.sub)) state.sub = (y.subjects.find(s => openSub(s.key)) || y.subjects[0]).key;
-  $('years').innerHTML = state.manifest.years.map(o =>
-    `<a class="chip" aria-current="${o.year === y.year}" href="#y${o.year}-${state.sub}">${o.year} 年</a>`).join('');
+  if (!openSub(state.sub) || !y.subjects.some(s => s.key === state.sub)) state.sub = (y.subjects.find(s => openSub(s.key)) || y.subjects[0]).key;
+  $('yearsTitle').textContent = y.mock ? '回數' : '年度';
+  setSrc(!!y.mock);
+  $('years').innerHTML = (y.mock ? mockYears() : state.manifest.years.filter(o => !o.mock)).map(o =>
+    `<a class="chip" aria-current="${o.year === y.year}" href="#y${o.year}-${state.sub}">${o.mock ? esc(o.name.replace(/^模考練功\s*/, '')) + (o.draft ? '<small>試閱</small>' : '') : o.year + ' 年'}</a>`).join('');
   const p = state.manifest.pending;
-  $('pendingNote').textContent = p.length ? `${p.join('、')} 年還缺題本，補齊後上架。` : '';
+  $('pendingNote').textContent = y.mock ? `模考練功是亞斯大自己出的題目，範圍：${y.range || '全部'}。練功、答對、訂正一樣加經驗。` + (y.draft ? '這一回還在試閱，只有老師帳號看得到。' : '')
+    : p.length ? `${p.join('、')} 年還缺題本，補齊後上架。` : '';
   $('subjects').innerHTML = y.subjects.map(s => openSub(s.key)
     ? `<a class="chip" href="#y${y.year}-${s.key}" aria-current="${s.key === state.sub}">${s.name}<small>${s.done}/${s.total}</small></a>`
     : `<span class="chip lock" aria-disabled="true" title="這一科沒有開放">${s.name}<small>未開放</small></span>`).join('');
@@ -1060,7 +1106,7 @@ async function renderHome(key) {
     const here = data.questions.filter(q => !q.nc && dOf(q) === state.dflt).map(q => ({ y: data.year, key: state.sub, id: q.id }));
     const five = allItems().filter(it => it.key === state.sub && it.d === state.dflt);
     wkPlan = { dHere: here, dFive: five };
-    $('dGo').innerHTML = `<button type="button" class="btn" data-dplan="dHere">連續練這 ${here.length} 題</button><button type="button" class="btn ghost" data-dplan="dFive">五年的${DL[state.dflt].replace(/（.*$/, '').replace(/^★+ /, ' ')}一起練（${five.length} 題）</button>`;
+    $('dGo').innerHTML = `<button type="button" class="btn" data-dplan="dHere">連續練這 ${here.length} 題</button><button type="button" class="btn ghost" data-dplan="dFive">全部題庫的${DL[state.dflt].replace(/（.*$/, '').replace(/^★+ /, ' ')}一起練（${five.length} 題）</button>`;
   } else $('dGo').innerHTML = '';
   state.dLabel = DL;
   drawLevel();
@@ -1073,13 +1119,14 @@ async function renderQuestion(key, qid) {
   if (i < 0) return renderHome(key);
   state.sub = key;
   const q = data.questions[i];
+  setSrc(!!(yearObj(data.year) || {}).mock);
   const qi = state.queue ? state.queue.items.findIndex(o => o.y === data.year && o.key === key && o.id === qid) : -1;
   if (qi < 0) state.queue = null;
   $('qQueue').hidden = qi < 0;
   if (qi >= 0) $('qQueue').innerHTML = `<span>${esc(state.queue.title)}</span><b>${qi + 1} / ${state.queue.items.length}</b>`;
   $('qBack').href = qi >= 0 ? '#weak' : hashOf(key);
-  $('qBack').textContent = qi >= 0 ? '結束，回弱點與錯題' : `回 ${data.year} 年${data.name}科題號列表`;
-  $('qEyebrow').textContent = `${data.year} 年國中教育會考`;
+  $('qBack').textContent = qi >= 0 ? '結束，回弱點與錯題' : `回 ${yName(data.year)}${(yearObj(data.year) || {}).mock ? '　' : ''}${data.name}科題號列表`;
+  $('qEyebrow').textContent = q.tx ? `${yName(data.year)}　亞斯大自編題` : `${data.year} 年國中教育會考`;
   $('qTitle').textContent = `${data.name}科　${qLabel(q)}`;
   const star = q.kp && !q.nc ? ({ '易': '★ C 級基本題', '中': '★★ B 級中等題', '難': '★★★ A 級進階題' })[q.kp.diff] : '';
   const kp = q.kp ? [star, `${state.manifest.subs[q.kp.sub] || ''}${q.kp.book ? ' 第 ' + q.kp.book + ' 冊' : ''}`, topicName(q.kp.topic), q.kp.kp] : [];
@@ -1087,13 +1134,15 @@ async function renderQuestion(key, qid) {
   const fig = (im, alt) => `<button type="button" class="paper" data-zoom="${im.join('|')}" data-alt="${alt}">${cropHTML(im, alt)}</button>`;
   let paper = '';
   if (q.g) {
-    paper += `<p class="glabel">題組選文（第 ${q.g.r[0]}～${q.g.r[1]} 題共用）</p>` + fig(q.g.im, `第 ${q.g.r[0]} 到 ${q.g.r[1]} 題的題組選文`);
+    paper += `<p class="glabel">題組選文（第 ${q.g.r[0]}～${q.g.r[1]} 題共用）</p>` + (q.g.tx ? txHTML(q.g.tx) : fig(q.g.im, `第 ${q.g.r[0]} 到 ${q.g.r[1]} 題的題組選文`));
     paper += `<p class="glabel">${qLabel(q)}</p>`;
   }
-  paper += fig(q.im, `${data.year} 年會考${data.name}科${qLabel(q)}題目`);
+  paper += q.tx ? txHTML(q.tx) : fig(q.im, `${data.year} 年會考${data.name}科${qLabel(q)}題目`);
   $('qPaper').innerHTML = paper;
+  typeset($('qPaper'));
   $('secAnswer').hidden = !!q.nc;
   $('qSeal').textContent = q.ans || '';
+  $('qAnsSrc').textContent = q.tx ? '亞斯大自編題的答案' : '心測中心公布的參考答案';
   // 作答區：選擇題先選 A～D，選完才打開正解和詳解
   cur = { id: pid(data.year, key, q.id), ans: /^[A-D]+$/.test(q.ans || '') ? q.ans : '', locked: false };
   $('qReveal').hidden = true; $('qSkip').hidden = false;
@@ -1154,9 +1203,12 @@ async function route() {
     return;
   }
   state.view = null;
+  if (h === '#mock') { const first = mockYears()[0]; if (first) { location.hash = `#y${first.year}-${openSub(state.sub || '') && first.subjects.some(s => s.key === state.sub) ? state.sub : (first.subjects.find(s => openSub(s.key)) || first.subjects[0]).key}`; return; } }
   const m = h.match(/^#y(\d+)-([a-z]+)(?:-([qn]\d+))?$/);
+  if (m && yearObj(+m[1]) && !canSee(yearObj(+m[1]))) { location.hash = ''; return; }
   try {
-    if (m && yearObj(+m[1])) state.year = +m[1];
+    if (m && canSee(yearObj(+m[1]))) state.year = +m[1];
+    else if (!m && yearOf().mock) state.year = null;
     if (m && subMeta(m[2]) && !openSub(m[2])) {
       toast('這一科沒有開放，請問班上老師。');
       state.queue = null;
@@ -1181,7 +1233,7 @@ const NINE = ['chinese', 'english', 'math', 'physchem', 'bio', 'earth', 'geo', '
 function allItems() {
   if (state.items) return state.items;
   const out = [];
-  for (const y of state.manifest.years) for (const sj of y.subjects) if (openSub(sj.key))
+  for (const y of state.manifest.years) if (canSee(y)) for (const sj of y.subjects) if (openSub(sj.key))
     for (const r of ((state.manifest.qix || {})[y.year + '-' + sj.key] || []))
       if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: +r[0].slice(1), topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
   return state.items = out;
@@ -1202,7 +1254,7 @@ function topicStats(v) {
   }
   return by;
 }
-const qText = it => `${it.y} 年${it.name} 第 ${it.n} 題`;
+const qText = it => `${yName(it.y)}${it.name} 第 ${it.n} 題`;
 function startQueue(title, items) {
   if (!items.length) return;
   state.queue = { title, items: items.map(it => ({ y: it.y, key: it.key, id: it.id })) };
