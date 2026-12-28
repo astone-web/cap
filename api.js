@@ -29,6 +29,7 @@
   // 開放科目：代號或中文都收，整理成固定順序；五科全選或空白都存成 []（全部開放）
   const SUBS = [['chinese', '國文'], ['english', '英語'], ['math', '數學'], ['science', '自然'], ['social', '社會']];
   const SUB_ALIAS = { '英文': 'english', '國語': 'chinese', '理化': 'science', '生物': 'science', '地科': 'science', '地理': 'social', '歷史': 'social', '公民': 'social' };
+  const DEF_PIN = '1234';   // 預覽版的學生預設密碼（正式站讀試算表「設定」分頁）
   const subsNorm = v => {
     const list = Array.isArray(v) ? v : String(v == null ? '' : v).split(/[、,，;；\s\/|]+/), on = {};
     list.forEach(x => { x = String(x || '').trim(); if (SUB_ALIAS[x]) on[SUB_ALIAS[x]] = 1; SUBS.forEach(q => { if (x === q[0] || x === q[1]) on[q[0]] = 1; }); });
@@ -52,7 +53,7 @@
     return { u, role: id[0] === 's' ? 'student' : u.role };
   }
   const local = {
-    async ping() { return { ok: true, v: 3, hasTeacher: db().teachers.length > 0 }; },
+    async ping() { return { ok: true, v: 4, hasTeacher: db().teachers.length > 0 }; },
     async setup(p) {
       const d = db(), name = cleanName(p.name);
       if (d.teachers.length) return { ok: false, error: 'setup_closed' };
@@ -99,7 +100,7 @@
       const w = who(p.token);
       if (!w || w.role === 'student') return { ok: false, error: w ? 'forbidden' : 'auth' };
       const d = db();
-      return { ok: true, students: d.students.map(s => {
+      return { ok: true, defaultPin: DEF_PIN, students: d.students.map(s => {
         const o = pubS(s), last = (d.tests[s.id] || []).slice().sort((a, b) => a.k - b.k).pop();
         o.test = last ? { k: last.k, title: last.title, right: last.right, total: last.total, day: last.day } : null;
         return o;
@@ -115,7 +116,7 @@
         let pin = it.pin == null || it.pin === '' ? '' : String(it.pin);
         if (pin && !/^\d{4,8}$/.test(pin)) return errors.push({ i, error: 'bad_pin' });
         if (pin && d.students.some(s => s.name === name && s.pin === pin)) return errors.push({ i, error: 'dup' });
-        if (!pin) pin = newPin(d, name);
+        if (!pin) pin = d.students.some(s => s.name === name && s.pin === DEF_PIN) ? newPin(d, name) : DEF_PIN;   // 預設密碼；同名的人用掉了才另外產生
         const s = { id: 's' + (++d.seq.s), name, cls: cleanName(it.cls), campus: cleanName(it.campus), pin, active: true, created: today(), sum: emptySum(), last: '',
           subs: w.role === 'admin' && it.subs != null ? subsNorm(it.subs) : [] };
         d.students.push(s); added.push(pubS(s));

@@ -14,7 +14,7 @@
   S.ensureStudents = async function (force) {
     if (S.loaded && !force) return { ok: true };
     const r = await api('students.list');
-    if (r.ok) { S.students = r.students; S.loaded = true; }
+    if (r.ok) { S.students = r.students; S.defPin = r.defaultPin || ''; S.loaded = true; }
     return r;
   };
   // 把一張答案卡的結果記到學生帳號：每題記到它在歷屆裡的原題底下
@@ -93,7 +93,7 @@
     const g9 = m.g9 ? `<label class="subbox"><span><input type="checkbox" id="impG9"${m.only9 ? ' checked' : ''}></span>只匯入國三（${n9} 位）</label>` : '';
     const show = rows.slice(0, 8);
     const table = show.length ? `<table><thead><tr><th>姓名</th><th>班級</th><th>分校</th><th>密碼</th>${isAdmin() ? '<th>開放科目</th>' : ''}</tr></thead><tbody>${show.map(r =>
-      `<tr><td>${esc(r.name)}</td><td>${esc(clsOf(r) || '（用上面選的）')}</td><td>${esc(r.campus || '（用上面選的）')}</td><td>${esc(r.pin || '自動產生')}</td>${isAdmin() ? `<td>${esc(r.subs || '（用上面勾的）')}</td>` : ''}</tr>`).join('')}</tbody></table>
+      `<tr><td>${esc(r.name)}</td><td>${esc(clsOf(r) || '（用上面選的）')}</td><td>${esc(r.campus || '（用上面選的）')}</td><td>${esc(r.pin || (S.defPin ? '預設 ' + S.defPin : '自動產生'))}</td>${isAdmin() ? `<td>${esc(r.subs || '（用上面勾的）')}</td>` : ''}</tr>`).join('')}</tbody></table>
       ${rows.length > show.length ? `<p class="hint">只列出前 ${show.length} 位，其餘 ${rows.length - show.length} 位會一起建立。</p>` : ''}` : '';
     return `<div class="impbox">${head}${g9}${table}
       <div class="improw">${rows.length ? `<button type="button" class="btn" data-act="impgo">建立這 ${rows.length} 位的帳號</button>` : ''}<button type="button" class="mini" data-act="impno">取消</button></div></div>`;
@@ -118,7 +118,7 @@
     };
     const sheet = list.map(s => [s.campus, s.cls, s.name, s.pin, subsText(s.subs)].join('\t')).join('\n');
     const addedHTML = S.added.length ? `<div class="addedbox"><p class="hint">剛建立 ${S.added.length} 位。把密碼抄給學生，或從下面複製整份名單。</p>
-      <ul class="pins">${S.added.map(s => `<li><span>${esc(s.cls || '')} ${esc(s.name)}</span><b>${esc(s.pin)}</b></li>`).join('')}</ul></div>` : '';
+      ${S.defPin && S.added.some(s => s.pin !== S.defPin) ? `<p class="hint">密碼不是 ${esc(S.defPin)} 的，是自己指定的，或是跟別人同名所以另外給了一組。</p>` : ''}<ul class="pins">${S.added.map(s => `<li><span>${esc(s.cls || '')} ${esc(s.name)}</span><b>${esc(s.pin)}</b></li>`).join('')}</ul></div>` : '';
     return `${watchHTML()}<section class="sec"><h2>新增學生<span>貼上姓名，或匯入名單檔</span></h2>
       <div class="addform"><select id="adCampus" aria-label="分校">${campuses.map(c => opt(c, c, S.lastCampus || campuses[0])).join('')}</select>
       <input id="adCls" type="text" placeholder="班級，例如 國三A" aria-label="班級" value="${esc(S.lastCls == null ? '國三' : S.lastCls)}">
@@ -138,8 +138,8 @@
       ${list.length ? `<div class="tablewrap"><table class="stu"><thead><tr><th>班級</th><th>姓名</th><th>密碼</th><th>等級</th><th>作答</th><th>待訂正</th><th>檢測</th><th>開放科目</th><th>操作</th></tr></thead>
       <tbody>${list.map(row).join('')}</tbody></table></div>
       <details class="copybox"><summary>整份名單，可以複製貼到 Excel 或 LINE</summary><textarea readonly rows="6" aria-label="名單文字">${esc('分校\t班級\t姓名\t密碼\t開放科目\n' + sheet)}</textarea></details>`
-      : `<p class="wk-empty">${all.length ? '這個條件下沒有學生。' : '還沒有學生。在上面貼上姓名或匯入名單檔，每個人會拿到一組 4 位數密碼。'}</p>`}
-      <p class="hint">學生用「姓名＋密碼」登入，自動產生的密碼是 4 位數，自己指定可以到 8 位數。同名的學生密碼不會重複。${admin ? '開放科目由主任設定，沒開放的科目學生點不進去；老師新增的學生先五科全開。' : '開放科目由主任設定。'}停用的帳號不能登入，紀錄還留著；刪除會連練功和檢測紀錄一起清掉。</p></section>`;
+      : `<p class="wk-empty">${all.length ? '這個條件下沒有學生。' : '還沒有學生。在上面貼上姓名或匯入名單檔。' + (S.defPin ? `新學生的密碼預設是 ${S.defPin}。` : '每個人會拿到一組 4 位數密碼。')}</p>`}
+      <p class="hint">學生用「姓名＋密碼」登入。${S.defPin ? `新學生的密碼預設是 ${esc(S.defPin)}，要換預設值就改試算表「設定」分頁的「學生預設密碼」；` : '新學生的密碼自動產生 4 位數；'}想個別指定，在姓名後面加逗號和 4 到 8 位數字，或按「編輯」改。同名的學生密碼不能一樣，第二位會自動換一組。${admin ? '開放科目由主任設定，沒開放的科目學生點不進去；老師新增的學生先五科全開。' : '開放科目由主任設定。'}停用的帳號不能登入，紀錄還留著；刪除會連練功和檢測紀錄一起清掉。</p></section>`;
   }
 
   // ---- 名單檔：Excel、CSV、從試算表貼上的表格，都先變成二維陣列再找欄位 ----

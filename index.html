@@ -617,7 +617,7 @@ function guideHTML(role, titled) {
     '<b>我的弱點</b>：在補習班寫的檢測卷，老師登錄之後會出現在這裡。每個單元的狀況和錯題也在這裡，錯的題目可以直接重考。'
   ] : [
     '<b>登入</b>：點「老師」，打姓名和密碼。第一次使用要由主任先建立主任帳號，會用到試算表「設定」分頁裡的啟用碼。',
-    '<b>建學生帳號</b>：在「學生名單」一行一位貼上姓名，或按「匯入名單檔」選 Excel、CSV。每位學生會拿到一組密碼，把密碼發給學生。',
+    '<b>建學生帳號</b>：在「學生名單」一行一位貼上姓名，或按「匯入名單檔」選 Excel、CSV。新學生的密碼用預設的那一組（一開始是 1234），也可以個別指定。',
     '<b>開放科目</b>：主任可以勾選每位學生開放哪幾科，沒補的科目學生點不進去。',
     '<b>印檢測卷</b>：在「弱點檢測卷」印題目卷和詳解本。題目卷最後一頁是答案卡，詳解本等學生寫完再發。',
     '<b>登錄成績</b>：把畫好的答案卡拍照或掃描上傳，選學生，結果就會記到他的帳號。',
@@ -1303,7 +1303,7 @@ function addResult(paper, r, nameURL, warn) {
   if (!r.seq) r.seq = ++gSeq;
   const box = document.createElement('div');
   box.className = 'res';
-  box.innerHTML = `<div class="who">${nameURL ? `<img alt="卡片上手寫的班級、姓名" src="${nameURL}">` : ''}</div>
+  box.innerHTML = `<div class="who">${nameURL ? `<img alt="卡片上手寫的姓名、日期" src="${nameURL}">` : ''}</div>
     ${warn ? `<p class="hint">${warn}</p>` : ''}<div class="body"></div>`;
   $('gResults').prepend(box);
   drawResult(box, paper, r);
