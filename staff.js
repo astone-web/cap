@@ -3,6 +3,16 @@
 (function () {
   'use strict';
   const CAMPUS = ['龜山校', '北大校'];
+  // 國三的班級全亞斯大統一：龜山校是國三A，北大校是國三B。
+  // 班級沒填、只寫到年級（國三、九年級）、或寫了國三A／國三B 但跟分校對不上，都照分校改；其他寫法（國二A、903、國三C）照原樣留著。
+  const CLS_BY_CAMPUS = { '龜山校': '國三A', '北大校': '國三B' };
+  const normCampus = c => { const t = String(c == null ? '' : c).trim(); return /龜山/.test(t) ? '龜山校' : /北大/.test(t) ? '北大校' : t; };
+  const unifyCls = (cls, campus) => {
+    const raw = String(cls == null ? '' : cls).trim(), u = CLS_BY_CAMPUS[normCampus(campus)];
+    const c = raw.replace(/[\s\u3000]/g, '').replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)).toUpperCase();
+    if (!u) return raw;
+    return !c || /^(國中?三(年級)?|國3|九年級?|9年級?|三年級|初三)班?$/.test(c) || /^(國中?三|國3|九年級?|9年級?)[AB]班?$/.test(c) ? u : raw;
+  };
   const S = { students: [], teachers: [], loaded: false, filter: { campus: '', cls: '', q: '' }, edit: '', sure: '', added: [], addMsg: '', tab: 'students', pw: '', imp: null, addSubs: [], bulkSubs: [], conf: null };
   const api = (a, p) => AstApi.call(a, p);
   const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
@@ -56,7 +66,8 @@
     const list = l1.filter(s => (!f.cls || s.cls === f.cls) && (!f.q || s.name.includes(f.q)));
     return { all, campuses, classes, list };
   }
-  const isG9 = r => /國三|國3|九年|9年|九上|九下/.test(r.grade + ' ' + r.cls) || /^(9|九)$/.test(r.grade) || /^9\d{2}$|^9[-－]|^九/.test(r.cls);
+  // 匯入時「只匯入國三」用：班級、年級都沒寫的也算國三（會照分校填國三A／國三B）；其餘跟排行榜用同一套年級判斷
+  const isG9 = r => !(r.grade || r.cls) || AstApi.gradeOf(clsOf(r)) === 9 || /國三|國3|九年|9年|九上|九下/.test(r.grade + ' ' + r.cls) || /^(9|九)$/.test(r.grade) || /^9\d{2}$|^9[-－]|^九/.test(r.cls);
   const clsOf = r => r.grade && r.cls && !r.cls.includes(r.grade) ? r.grade + r.cls : (r.cls || r.grade);   // 年級和班級分兩欄時接起來
   const impRows = () => !S.imp ? [] : (S.imp.g9 && S.imp.only9 ? S.imp.rows.filter(isG9) : S.imp.rows);
   // ---- 需要注意的學生：把原因一條一條列出來 ----
@@ -83,6 +94,13 @@
         : `<p class="wk-empty">${S.students.length ? '名單上的學生目前都沒有碰到下面的條件。' : '還沒有學生。'}</p>`}
       <p class="hint">列入的條件：${WATCH_RULES.join('；')}。停用的帳號不列。點學生姓名可以看他每個單元的狀況。</p></section>`;
   }
+  // 匯入預覽上的班級：沒寫就用表單上的；有寫的照「龜山校＝國三A、北大校＝國三B」換過再顯示
+  function impCls(r) {
+    const c = clsOf(r);
+    if (!c) return '（用上面選的）';
+    if (r.campus) return unifyCls(c, r.campus);
+    return unifyCls(c, CAMPUS[0]) !== String(c).trim() ? '國三A 或國三B（看上面選的分校）' : c;
+  }
   function importHTML() {
     const m = S.imp;
     if (!m) return '';
@@ -93,7 +111,7 @@
     const g9 = m.g9 ? `<label class="subbox"><span><input type="checkbox" id="impG9"${m.only9 ? ' checked' : ''}></span>只匯入國三（${n9} 位）</label>` : '';
     const show = rows.slice(0, 8);
     const table = show.length ? `<table><thead><tr><th>姓名</th><th>班級</th><th>分校</th><th>密碼</th>${isAdmin() ? '<th>開放科目</th>' : ''}</tr></thead><tbody>${show.map(r =>
-      `<tr><td>${esc(r.name)}</td><td>${esc(clsOf(r) || '（用上面選的）')}</td><td>${esc(r.campus || '（用上面選的）')}</td><td>${esc(r.pin || (S.defPin ? '預設 ' + S.defPin : '自動產生'))}</td>${isAdmin() ? `<td>${esc(r.subs || '（用上面勾的）')}</td>` : ''}</tr>`).join('')}</tbody></table>
+      `<tr><td>${esc(r.name)}</td><td>${esc(impCls(r))}</td><td>${esc(normCampus(r.campus) || '（用上面選的）')}</td><td>${esc(r.pin || (S.defPin ? '預設 ' + S.defPin : '自動產生'))}</td>${isAdmin() ? `<td>${esc(r.subs || '（用上面勾的）')}</td>` : ''}</tr>`).join('')}</tbody></table>
       ${rows.length > show.length ? `<p class="hint">只列出前 ${show.length} 位，其餘 ${rows.length - show.length} 位會一起建立。</p>` : ''}` : '';
     return `<div class="impbox">${head}${g9}${table}
       <div class="improw">${rows.length ? `<button type="button" class="btn" data-act="impgo">建立這 ${rows.length} 位的帳號</button>` : ''}<button type="button" class="mini" data-act="impno">取消</button></div></div>`;
@@ -121,13 +139,14 @@
       ${S.defPin && S.added.some(s => s.pin !== S.defPin) ? `<p class="hint">密碼不是 ${esc(S.defPin)} 的，是自己指定的，或是跟別人同名所以另外給了一組。</p>` : ''}<ul class="pins">${S.added.map(s => `<li><span>${esc(s.cls || '')} ${esc(s.name)}</span><b>${esc(s.pin)}</b></li>`).join('')}</ul></div>` : '';
     return `${watchHTML()}<section class="sec"><h2>新增學生<span>貼上姓名，或匯入名單檔</span></h2>
       <div class="addform"><select id="adCampus" aria-label="分校">${campuses.map(c => opt(c, c, S.lastCampus || campuses[0])).join('')}</select>
-      <input id="adCls" type="text" placeholder="班級，例如 國三A" aria-label="班級" value="${esc(S.lastCls == null ? '國三' : S.lastCls)}">
+      <input id="adCls" type="text" placeholder="班級，例如 國三A" aria-label="班級" value="${esc(S.lastCls == null ? (CLS_BY_CAMPUS[S.lastCampus || campuses[0]] || '國三') : S.lastCls)}">
       ${admin ? `<div class="subbox" id="adSubs"><span>開放科目</span>${subBoxes('', S.addSubs)}</div>` : ''}
       <textarea id="adNames" rows="5" aria-label="學生姓名，一行一位" placeholder="一行寫一位學生的姓名&#10;想自己指定密碼，就在姓名後面加逗號和 4 到 8 位數字&#10;也可以直接從 Excel 把整塊名單複製貼上"></textarea>
       <div class="improw"><button type="button" class="btn" data-act="add">建立帳號</button>
       <button type="button" class="btn ghost" data-act="pick">匯入名單檔（Excel、CSV）</button>
       <button type="button" class="mini" data-act="tpl">下載範本</button>
       <input type="file" id="adFile" accept=".xlsx,.xls,.csv,.txt" hidden aria-label="名單檔"></div></div>
+      <p class="hint">國三的班級全亞斯大統一：龜山校是國三A，北大校是國三B。選了分校會自動帶入，匯入名單時班級沒寫或只寫「國三」，也會照分校填。</p>
       <p class="hint" role="status">${esc(S.addMsg)}</p>${importHTML()}${addedHTML}</section>
     <section class="sec"><h2>學生名單<span>共 ${all.length} 位，目前顯示 ${list.length} 位</span></h2>
       <div class="filters"><select data-f="campus" aria-label="分校">${opt('', '全部分校', f.campus)}${campuses.map(c => opt(c, c, f.campus)).join('')}</select>
@@ -249,7 +268,7 @@
     if (text.includes('\t')) { setImport(parseCSV(text), '貼上的表格'); $('adNames').value = ''; return draw(); }   // 從 Excel 貼上的整塊名單
     const lines = text.split(/\n/).map(x => x.trim()).filter(Boolean);
     if (!lines.length) { S.addMsg = '先在框裡寫學生姓名，一行一位。'; return draw(); }
-    const items = lines.map(l => { const m = l.split(/[,，]/).map(x => x.trim()); const it = { name: m[0], pin: m[1] || '', cls: d.cls, campus: d.campus }; if (d.subs) it.subs = d.subs; return it; });
+    const items = lines.map(l => { const m = l.split(/[,，]/).map(x => x.trim()); const it = { name: m[0], pin: m[1] || '', cls: unifyCls(d.cls, d.campus), campus: d.campus }; if (d.subs) it.subs = d.subs; return it; });
     S.imp = null;
     await finishAdd(await sendStudents(items));
   }
@@ -257,7 +276,8 @@
     const d = formDefaults();
     if (d.subs === null) { S.addMsg = NO_SUB; return draw(); }
     const items = impRows().map(r => {
-      const it = { name: r.name, pin: r.pin, cls: clsOf(r) || d.cls, campus: r.campus || d.campus };
+      const campus = normCampus(r.campus) || d.campus;
+      const it = { name: r.name, pin: r.pin, cls: unifyCls(clsOf(r) || d.cls, campus), campus };
       if (isAdmin()) it.subs = r.subs ? r.subs : d.subs;
       return it;
     });
@@ -288,6 +308,7 @@
     if (act === 'save') {
       const patch = {};
       tr.querySelectorAll('[data-e]').forEach(el => { patch[el.dataset.e] = el.value.trim(); });
+      if ('cls' in patch && 'campus' in patch) patch.cls = unifyCls(patch.cls, patch.campus);   // 換分校時，國三A／國三B 跟著換
       const box = tr.querySelector('[data-subs]');
       if (box) { const subs = readBoxes(box); if (subs === null) { S.addMsg = NO_SUB; return draw(); } patch.subs = subs; }
       const r = await api('students.update', { id, patch });
@@ -447,9 +468,11 @@
   document.addEventListener('change', e => {
     const t = e.target;
     if (t.id === 'adFile') pickFile(t.files && t.files[0]);
+    else if (t.id === 'adCampus' && $('adCls')) $('adCls').value = unifyCls($('adCls').value, t.value);   // 選分校，班級自動帶國三A／國三B
     else if (t.id === 'impG9' && S.imp) { S.imp.only9 = t.checked; draw(); }
     else if (t.closest && t.closest('#adSubs')) { const v = readBoxes($('adSubs')); if (v) S.addSubs = v; }
     else if (t.closest && t.closest('#bkSubs') && S.sure === 'bulk') { S.sure = ''; S.bulkSubs = readBoxes($('bkSubs')) || S.bulkSubs; draw(); }
   });
+  S.unifyCls = unifyCls;
   window.Staff = S;
 })();
