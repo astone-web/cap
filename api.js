@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const cfg = window.AST_CONFIG || {};
-  const SKEY = 'ast-cap-session-v1', DBKEY = 'ast-cap-db-v1';
+  const SKEY = 'ast-cap-session-v1', DBKEY = 'ast-cap-db-v1', SITEKEY = 'ast-cap-site-v1';
   const ls = {
     get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -29,7 +29,8 @@
   // 開放科目：代號或中文都收，整理成固定順序；五科全選或空白都存成 []（全部開放）
   const SUBS = [['chinese', '國文'], ['english', '英語'], ['math', '數學'], ['science', '自然'], ['social', '社會']];
   const SUB_ALIAS = { '英文': 'english', '國語': 'chinese', '理化': 'science', '生物': 'science', '地科': 'science', '地理': 'social', '歷史': 'social', '公民': 'social' };
-  const DEF_PIN = '1234';   // 預覽版的學生預設密碼（正式站讀試算表「設定」分頁）
+  // 預覽版的網站設定（正式站存在試算表「設定」分頁）。預覽版進站用的是打包時固定的那一組，這裡的通關密碼只是讓主任試操作。
+  const conf = () => { const d = db(); return d.conf || (d.conf = { siteCode: 'ast', defaultPin: '1234' }); };
   const subsNorm = v => {
     const list = Array.isArray(v) ? v : String(v == null ? '' : v).split(/[、,，;；\s\/|]+/), on = {};
     list.forEach(x => { x = String(x || '').trim(); if (SUB_ALIAS[x]) on[SUB_ALIAS[x]] = 1; SUBS.forEach(q => { if (x === q[0] || x === q[1]) on[q[0]] = 1; }); });
@@ -53,7 +54,7 @@
     return { u, role: id[0] === 's' ? 'student' : u.role };
   }
   const local = {
-    async ping() { return { ok: true, v: 4, hasTeacher: db().teachers.length > 0 }; },
+    async ping() { return { ok: true, v: 5, hasTeacher: db().teachers.length > 0, site: false }; },
     async setup(p) {
       const d = db(), name = cleanName(p.name);
       if (d.teachers.length) return { ok: false, error: 'setup_closed' };
@@ -100,7 +101,7 @@
       const w = who(p.token);
       if (!w || w.role === 'student') return { ok: false, error: w ? 'forbidden' : 'auth' };
       const d = db();
-      return { ok: true, defaultPin: DEF_PIN, students: d.students.map(s => {
+      return { ok: true, defaultPin: conf().defaultPin, students: d.students.map(s => {
         const o = pubS(s), last = (d.tests[s.id] || []).slice().sort((a, b) => a.k - b.k).pop();
         o.test = last ? { k: last.k, title: last.title, right: last.right, total: last.total, day: last.day } : null;
         return o;
@@ -116,7 +117,8 @@
         let pin = it.pin == null || it.pin === '' ? '' : String(it.pin);
         if (pin && !/^\d{4,8}$/.test(pin)) return errors.push({ i, error: 'bad_pin' });
         if (pin && d.students.some(s => s.name === name && s.pin === pin)) return errors.push({ i, error: 'dup' });
-        if (!pin) pin = d.students.some(s => s.name === name && s.pin === DEF_PIN) ? newPin(d, name) : DEF_PIN;   // 預設密碼；同名的人用掉了才另外產生
+        const def = conf().defaultPin;
+        if (!pin) pin = def && !d.students.some(s => s.name === name && s.pin === def) ? def : newPin(d, name);   // 預設密碼；沒設、或同名的人用掉了才另外產生
         const s = { id: 's' + (++d.seq.s), name, cls: cleanName(it.cls), campus: cleanName(it.campus), pin, active: true, created: today(), sum: emptySum(), last: '',
           subs: w.role === 'admin' && it.subs != null ? subsNorm(it.subs) : [] };
         d.students.push(s); added.push(pubS(s));
@@ -232,6 +234,26 @@
       if (t.role === 'admin' && d.teachers.filter(x => x.role === 'admin' && x.active).length <= 1) return { ok: false, error: 'forbidden' };
       d.teachers.splice(i, 1); commit();
       return { ok: true };
+    },
+    async 'settings.get'(p) {
+      const w = who(p.token);
+      if (!w || w.role !== 'admin') return { ok: false, error: w ? 'forbidden' : 'auth' };
+      return Object.assign({ ok: true }, conf());
+    },
+    async 'settings.set'(p) {
+      const w = who(p.token);
+      if (!w || w.role !== 'admin') return { ok: false, error: w ? 'forbidden' : 'auth' };
+      const hasSite = p.siteCode != null, hasPin = p.defaultPin != null;
+      if (!hasSite && !hasPin) return { ok: false, error: 'bad_request' };
+      const code = hasSite ? String(p.siteCode).replace(/[\s\u3000]/g, '') : '';
+      const pin = hasPin ? String(p.defaultPin).replace(/[\uFF10-\uFF19]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[\s\u3000]/g, '') : '';
+      if (hasSite && code && !/^[0-9A-Za-z\u4e00-\u9fff]{2,20}$/.test(code)) return { ok: false, error: 'bad_site_code' };
+      if (hasPin && pin && !/^\d{4,8}$/.test(pin)) return { ok: false, error: 'bad_pin' };
+      const c = conf();
+      if (hasSite) c.siteCode = code;
+      if (hasPin) c.defaultPin = pin;
+      commit();
+      return Object.assign({ ok: true }, c);
     }
   };
 
@@ -252,8 +274,13 @@
   const api = {
     mode: cfg.api ? 'remote' : 'local',
     token: (ls.get(SKEY) || {}).token || '',
+    // 通關密碼：這台裝置打對過一次就記住，登入時自動帶上；主任改了之後伺服器會說不對，再請使用者重打
+    site() { const v = ls.get(SITEKEY); return (v && typeof v.code === 'string') ? v.code : ''; },
+    setSite(code) { const v = ls.get(SITEKEY) || {}; v.code = String(code || '').trim(); ls.set(SITEKEY, v); },
+    siteOn(flag) { const v = ls.get(SITEKEY) || {}; if (flag === undefined) return v.on; v.on = !!flag; ls.set(SITEKEY, v); return v.on; },
     async call(action, params, keepalive) {
       const p = Object.assign({ token: api.token }, params || {});
+      if (action === 'login' && api.mode === 'remote' && p.siteCode === undefined) p.siteCode = api.site();
       const r = api.mode === 'remote' ? await remote(action, p, keepalive)
         : (local[action] ? await local[action](p) : { ok: false, error: 'bad_request' });
       if (r && r.ok && r.token) { api.token = r.token; ls.set(SKEY, { token: r.token }); }
@@ -266,7 +293,8 @@
         inactive: '這個帳號已經停用，請找老師。', auth: '登入過期了，請重新登入。', forbidden: '這個帳號沒有這個權限。',
         not_found: '找不到這筆資料，可能已經被刪掉。', dup: '已經有同名又同密碼的人，請換一個密碼。', bad_pin: '密碼要是 4 到 8 位數字。',
         bad_name: '姓名不能空白。', weak_password: '老師密碼至少 6 碼。', setup_closed: '主任帳號已經建立過了，請直接登入。',
-        network: '連不上伺服器，請檢查網路後再試。', bad_request: '這個功能目前不能用。'
+        network: '連不上伺服器，請檢查網路後再試。', bad_request: '這個功能目前不能用。',
+        bad_site: '通關密碼不對，請問班上老師。', bad_site_code: '通關密碼要 2 到 20 個字，只能用英文、數字或中文。'
       })[(r && r.error) || ''] || '出了點問題，請再試一次。';
     }
   };

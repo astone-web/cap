@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const CAMPUS = ['龜山校', '北大校'];
-  const S = { students: [], teachers: [], loaded: false, filter: { campus: '', cls: '', q: '' }, edit: '', sure: '', added: [], addMsg: '', tab: 'students', pw: '', imp: null, addSubs: [], bulkSubs: [] };
+  const S = { students: [], teachers: [], loaded: false, filter: { campus: '', cls: '', q: '' }, edit: '', sure: '', added: [], addMsg: '', tab: 'students', pw: '', imp: null, addSubs: [], bulkSubs: [], conf: null };
   const api = (a, p) => AstApi.call(a, p);
   const opt = (v, t, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(t)}</option>`;
   const isAdmin = () => state.user && state.user.role === 'admin';
@@ -33,7 +33,7 @@
 
   function tabsHTML() {
     const tabs = [['students', '學生名單', '#staff'], ['scan', '弱點檢測卷', '#staff-scan']];
-    if (isAdmin()) tabs.push(['teachers', '老師帳號', '#staff-teachers']);
+    if (isAdmin()) tabs.push(['teachers', '老師帳號', '#staff-teachers'], ['settings', '網站設定', '#staff-settings']);
     return tabs.map(t => `<a class="chip" href="${t[2]}" aria-current="${S.tab === t[0]}">${t[1]}</a>`).join('');
   }
 
@@ -139,7 +139,7 @@
       <tbody>${list.map(row).join('')}</tbody></table></div>
       <details class="copybox"><summary>整份名單，可以複製貼到 Excel 或 LINE</summary><textarea readonly rows="6" aria-label="名單文字">${esc('分校\t班級\t姓名\t密碼\t開放科目\n' + sheet)}</textarea></details>`
       : `<p class="wk-empty">${all.length ? '這個條件下沒有學生。' : '還沒有學生。在上面貼上姓名或匯入名單檔。' + (S.defPin ? `新學生的密碼預設是 ${S.defPin}。` : '每個人會拿到一組 4 位數密碼。')}</p>`}
-      <p class="hint">學生用「姓名＋密碼」登入。${S.defPin ? `新學生的密碼預設是 ${esc(S.defPin)}，要換預設值就改試算表「設定」分頁的「學生預設密碼」；` : '新學生的密碼自動產生 4 位數；'}想個別指定，在姓名後面加逗號和 4 到 8 位數字，或按「編輯」改。同名的學生密碼不能一樣，第二位會自動換一組。${admin ? '開放科目由主任設定，沒開放的科目學生點不進去；老師新增的學生先五科全開。' : '開放科目由主任設定。'}停用的帳號不能登入，紀錄還留著；刪除會連練功和檢測紀錄一起清掉。</p></section>`;
+      <p class="hint">學生用「姓名＋密碼」登入。${S.defPin ? `新學生的密碼預設是 ${esc(S.defPin)}，${isAdmin() ? '要換預設值，到「網站設定」改；' : '要換預設值請找主任；'}` : '新學生的密碼自動產生 4 位數；'}想個別指定，在姓名後面加逗號和 4 到 8 位數字，或按「編輯」改。同名的學生密碼不能一樣，第二位會自動換一組。${admin ? '開放科目由主任設定，沒開放的科目學生點不進去；老師新增的學生先五科全開。' : '開放科目由主任設定。'}停用的帳號不能登入，紀錄還留著；刪除會連練功和檢測紀錄一起清掉。</p></section>`;
   }
 
   // ---- 名單檔：Excel、CSV、從試算表貼上的表格，都先變成二維陣列再找欄位 ----
@@ -364,15 +364,43 @@
     draw();
   }
 
+  // ---------- 網站設定（主任）：通關密碼、學生預設密碼 ----------
+  function settingsHTML() {
+    const c = S.conf;
+    if (!c) return `<section class="sec"><h2>網站設定<span>只有主任看得到這一頁</span></h2><p class="hint" role="status">${esc(S.addMsg || '讀取中…')}</p></section>`;
+    return `<section class="sec"><h2>通關密碼<span>只有主任看得到這一頁</span></h2>
+      <div class="addform"><input id="cfSite" type="text" value="${esc(c.siteCode)}" maxlength="20" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="空白＝不設通關密碼" aria-label="通關密碼">
+      <button type="button" class="btn" data-xact="site">儲存通關密碼</button></div>
+      <p class="hint">${c.siteCode ? `現在的通關密碼是 ${esc(c.siteCode)}。` : '現在沒有設通關密碼，打開網站會直接到登入頁。'}進網站要先打這一組，過了才到登入頁，全補習班共用。可以用 2 到 20 個英文、數字或中文，不分大小寫。清空再按儲存，就不設這一關。</p>
+      <p class="hint">改了之後，每台手機和電腦下次登入都要打新的那一組，已經登入的人不受影響。忘記的話，打開試算表「設定」分頁的「通關密碼」那一列就看得到。${AstApi.mode === 'local' ? '預覽版進站用的是固定的那一組，這裡改了只是讓你試操作，正式站改了馬上生效。' : ''}</p></section>
+    <section class="sec"><h2>學生預設密碼</h2>
+      <div class="addform"><input id="cfPin" type="text" inputmode="numeric" value="${esc(c.defaultPin)}" maxlength="8" autocomplete="off" placeholder="空白＝每人自動產生" aria-label="學生預設密碼">
+      <button type="button" class="btn" data-xact="pin">儲存預設密碼</button></div>
+      <p class="hint">${c.defaultPin ? `現在是 ${esc(c.defaultPin)}。` : '現在沒有設，新學生每人自動產生一組 4 位數。'}新增學生時沒有另外指定密碼，就用這一組。要 4 到 8 位數字。清空再按儲存，就改成每人自動產生一組 4 位數。只影響之後新增的學生，原本學生的密碼不會變。</p></section>
+    <p class="hint" id="cfMsg" role="status">${esc(S.addMsg)}</p>`;
+  }
+  async function settingsAct(act) {
+    $('cfMsg').textContent = '儲存中…';
+    const r = await api('settings.set', act === 'site' ? { siteCode: $('cfSite').value } : { defaultPin: $('cfPin').value });
+    if (!r.ok) { if ($('cfMsg')) $('cfMsg').textContent = errText(r); return; }   // 沒存成功：留著剛剛打的字讓他改
+    S.conf = { siteCode: r.siteCode || '', defaultPin: r.defaultPin || '' };
+    S.defPin = S.conf.defaultPin; S.loaded = false;
+    if (act === 'site' && AstApi.mode === 'remote') { AstApi.setSite(S.conf.siteCode); AstApi.siteOn(!!S.conf.siteCode); }   // 這台裝置直接記新的，主任自己不用重打
+    S.addMsg = act === 'site' ? (S.conf.siteCode ? `通關密碼改成 ${S.conf.siteCode} 了，記得告訴學生和老師。` : '通關密碼拿掉了，打開網站會直接到登入頁。')
+      : (S.conf.defaultPin ? `預設密碼改成 ${S.conf.defaultPin} 了。` : '預設密碼拿掉了，之後的新學生每人自動產生一組。');
+    if (S.tab === 'settings') draw();
+  }
+
   function draw() {
     $('stTabs').innerHTML = tabsHTML();
     const keep = S.tab === 'students' && $('adNames') ? $('adNames').value : '';
-    $('stBody').innerHTML = S.tab === 'scan' ? scanHTML() : S.tab === 'teachers' ? teachersHTML() : studentsHTML();
+    $('stBody').innerHTML = S.tab === 'scan' ? scanHTML() : S.tab === 'teachers' ? teachersHTML() : S.tab === 'settings' ? settingsHTML() : studentsHTML();
     if (keep && S.addMsg && $('adNames')) $('adNames').value = keep;
   }
   window.renderStaff = async function (tab, arg) {
     if (tab === 'student') return viewStudent(arg);
-    S.tab = tab === 'teachers' && isAdmin() ? 'teachers' : tab === 'scan' ? 'scan' : 'students';
+    S.tab = (tab === 'teachers' || tab === 'settings') && isAdmin() ? tab : tab === 'scan' ? 'scan' : 'students';
+    if (S.tab === 'settings') S.conf = null;
     S.edit = ''; S.sure = ''; S.pw = ''; S.addMsg = '';
     state.view = null;
     $('stFoot').textContent = AstApi.mode === 'local' ? '預覽版：名單和紀錄都存在這台裝置上。正式站會存進 Google 試算表，每位老師和學生用自己的帳號登入。' : '資料存在亞斯大的 Google 試算表。';
@@ -380,6 +408,7 @@
     draw();
     if (S.tab === 'students') { const r = await S.ensureStudents(true); if (!r.ok) S.addMsg = errText(r); draw(); }
     if (S.tab === 'teachers') { const r = await api('teachers.list'); if (r.ok) S.teachers = r.teachers; else S.addMsg = errText(r); draw(); }
+    if (S.tab === 'settings') { const r = await api('settings.get'); if (r.ok) S.conf = { siteCode: r.siteCode || '', defaultPin: r.defaultPin || '' }; else S.addMsg = errText(r); if (S.tab === 'settings') draw(); }
   };
   // 老師看某位學生：借用「我的弱點」那一頁，換成這位學生的資料
   async function viewStudent(id) {
@@ -398,8 +427,9 @@
   };
 
   document.addEventListener('click', e => {
-    const b = e.target.closest('#stBody [data-act]'), t = e.target.closest('#stBody [data-tact]');
-    if (b) { if (b.dataset.act === 'add') addStudents(); else studentAct(b.dataset.act, b.dataset.id, b.closest('tr')); }
+    const b = e.target.closest('#stBody [data-act]'), t = e.target.closest('#stBody [data-tact]'), x = e.target.closest('#stBody [data-xact]');
+    if (x) settingsAct(x.dataset.xact);
+    else if (b) { if (b.dataset.act === 'add') addStudents(); else studentAct(b.dataset.act, b.dataset.id, b.closest('tr')); }
     else if (t) teacherAct(t.dataset.tact, t.dataset.id, t.closest('tr'));
   });
   const onFilter = e => {

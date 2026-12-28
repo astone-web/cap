@@ -82,7 +82,7 @@ body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
       <button class="btn" type="submit">進入</button>
     </form>
     <div class="msg" id="gateMsg" role="alert"></div>
-    <small>這個網站只開放給亞斯大的學生，密碼請問班上老師。</small>
+    <small>這個網站只開放給亞斯大的學生，通關密碼請問班上老師。</small>
   </div>
 </main>
 
@@ -572,6 +572,7 @@ async function unseal(o) {
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(o.iv) }, state.key, b64d(o.ct));
   return JSON.parse(new TextDecoder().decode(pt));
 }
+let pingSeq = 0;   // 通關密碼頁和登入頁都會問後端，只認最後問的那一次
 async function unlock(pass, quiet) {
   const msg = $('gateMsg');
   if (!(window.crypto && crypto.subtle)) { msg.textContent = '這個瀏覽器沒辦法解鎖，請改用 Chrome 或 Safari 開啟。'; return false; }
@@ -594,6 +595,20 @@ $('gateForm').addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('passcode').value;
   if (!v.trim()) { $('gateMsg').textContent = '請先輸入通關密碼。'; return; }
+  if (AstApi.mode === 'remote') {
+    // 正式站：通關密碼由後端比對（主任可以在後台改），對了才到登入頁
+    const my = ++pingSeq;
+    $('gateMsg').textContent = '確認中…';
+    const p = await AstApi.call('ping', { siteCode: v.trim() });
+    if (my !== pingSeq) return;
+    if (!p.ok) { $('gateMsg').textContent = AstApi.message(p); return; }
+    if (p.site && !p.siteOk) { $('gateMsg').textContent = '通關密碼不對。再確認一次，或問班上老師。'; return; }
+    AstApi.siteOn(!!p.site); AstApi.setSite(p.site ? v : '');
+    $('passcode').value = ''; $('gateMsg').textContent = '';
+    state.needSetup = p.hasTeacher === false;
+    show('login'); drawLogin();
+    return;
+  }
   if (await unlock(v)) { $('passcode').value = ''; resume(); }
 });
 
@@ -608,22 +623,24 @@ const openSub = key => { const u = state.user; return !u || u.role !== 'student'
 const subsText = subs => (subs && subs.length) ? SUBS5.filter(p => subs.includes(p[0])).map(p => p[1]).join('、') : '全部';
 // ---------- 使用說明（登入頁、學生首頁、老師後台共用） ----------
 function guideHTML(role, titled) {
+  const gateOn = AstApi.mode === 'remote' && AstApi.siteOn() === true;   // 有設通關密碼才提
   const steps = role === 'student' ? [
-    '<b>登入</b>：打你的姓名，加上老師發給你的密碼。密碼忘了找班上老師。',
+    '<b>登入</b>：' + (gateOn ? '第一次用這台手機或電腦，要先打通關密碼（問班上老師）。接著' : '') + '打你的姓名，加上老師發給你的密碼。密碼忘了找班上老師。',
     '<b>找題目</b>：選年度、選科目，再點題號。顯示「未開放」的科目是你沒有補的科目。',
     '<b>先作答再看詳解</b>：選好答案才會打開詳解。趕時間看「重點快速解」，想弄懂看「口語超詳解」。',
     '<b>練功升段</b>：每一題停留滿 15 秒算練功 1 次，同一題最多算 10 次。練功、答對、訂正都會加經驗，段位從青銅一路升到傳說。',
     '<b>挑難度</b>：題號上面可以選星等，★ 是基本題，★★ 是中等題，★★★ 是進階題。',
     '<b>我的弱點</b>：在補習班寫的檢測卷，老師登錄之後會出現在這裡。每個單元的狀況和錯題也在這裡，錯的題目可以直接重考。'
   ] : [
-    '<b>登入</b>：點「老師」，打姓名和密碼。第一次使用要由主任先建立主任帳號，會用到試算表「設定」分頁裡的啟用碼。',
+    '<b>登入</b>：' + (gateOn ? '進網站先打通關密碼，再' : '') + '點「老師」，打姓名和密碼。第一次使用要由主任先建立主任帳號，會用到試算表「設定」分頁裡的啟用碼。',
     '<b>建學生帳號</b>：在「學生名單」一行一位貼上姓名，或按「匯入名單檔」選 Excel、CSV。新學生的密碼用預設的那一組（一開始是 1234），也可以個別指定。',
     '<b>開放科目</b>：主任可以勾選每位學生開放哪幾科，沒補的科目學生點不進去。',
     '<b>印檢測卷</b>：在「弱點檢測卷」印題目卷和詳解本。題目卷最後一頁是答案卡，詳解本等學生寫完再發。',
     '<b>登錄成績</b>：把畫好的答案卡拍照或掃描上傳，選學生，結果就會記到他的帳號。',
     '<b>需要注意的學生</b>：後台第一頁最上面會列出要留意的學生和原因，例如很久沒上線、檢測不到六成、錯題堆著沒訂正。',
     '<b>看學生狀況</b>：在名單上點學生姓名，可以看他的段位、每個單元的答對率和還沒訂正的錯題。',
-    '<b>老師帳號</b>：主任在「老師帳號」新增其他老師、重設密碼。'
+    '<b>老師帳號</b>：主任在「老師帳號」新增其他老師、重設密碼。',
+    '<b>網站設定</b>：主任在「網站設定」改進站的通關密碼和新學生的預設密碼。通關密碼清空就不設這一關。'
   ];
   return (titled ? `<h2>${role === 'student' ? '學生' : '老師'}使用說明</h2>` : '') + '<ol>' + steps.map(t => `<li>${t}</li>`).join('') + '</ol>';
 }
@@ -975,10 +992,10 @@ async function renderQuestion(key, qid) {
   window.scrollTo(0, 0);
 }
 async function route() {
-  if (!state.manifest) { if (AstApi.mode === 'local') show('gate'); else { show('login'); setupLogin(); } return; }
-  if (!state.user) { show('login'); setupLogin(); return; }
+  if (!state.manifest) { if (AstApi.mode === 'local') show('gate'); else { enterLogin(); } return; }
+  if (!state.user) { enterLogin(); return; }
   const h = location.hash, teacher = state.user.role !== 'student';
-  const ms = h.match(/^#staff(?:-(scan|teachers|student))?(?:-(s\d+))?$/), mx = h.match(/^#exam(?:-(\d+))?$/);
+  const ms = h.match(/^#staff(?:-(scan|teachers|settings|student))?(?:-(s\d+))?$/), mx = h.match(/^#exam(?:-(\d+))?$/);
   if (ms || mx || h === '#weak') {
     if (h === '#weak' && !teacher) { state.view = null; renderWeak(); window.scrollTo(0, 0); return; }
     if (!teacher) { location.hash = ''; return; }
@@ -1178,9 +1195,27 @@ function drawLogin() {
   $('loginMsg').textContent = '';
   $('loginGuide').innerHTML = guideHTML(stu ? 'student' : 'teacher', true);
 }
+// 還沒登入的人要看到哪一頁：正式站有設通關密碼、這台裝置又沒打過，先到通關密碼那一頁，其他情況到登入頁
+function enterLogin() {
+  const guess = AstApi.mode === 'remote' && !AstApi.site() && AstApi.siteOn() !== false;
+  show(guess ? 'gate' : 'login');
+  if (!guess) drawLogin();
+  setupLogin();
+}
 async function setupLogin() {
-  const p = await AstApi.call('ping');
+  const my = ++pingSeq, code = AstApi.mode === 'remote' ? AstApi.site() : '';
+  const p = await AstApi.call('ping', code ? { siteCode: code } : {});
+  if (my !== pingSeq || state.user) return;
   state.needSetup = !!p.ok && p.hasTeacher === false;
+  if (AstApi.mode === 'remote' && p.ok) {
+    AstApi.siteOn(!!p.site);
+    if (p.site && !p.siteOk && !state.needSetup) {
+      if (code) { AstApi.setSite(''); $('gateMsg').textContent = '通關密碼換過了，請問班上老師新的那一組。'; }
+      show('gate');
+      return;
+    }
+  }
+  if ($('login').hidden) show('login');
   drawLogin();
 }
 $('tabStu').addEventListener('click', () => { liMode = 'student'; drawLogin(); });
@@ -1210,7 +1245,7 @@ function doLogout() {
   delete document.body.dataset.role;
   if (window.Staff) { Staff.loaded = false; Staff.students = []; Staff.added = []; }
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  show('login'); setupLogin();
+  enterLogin();
 }
 $('navOut').addEventListener('click', doLogout);
 $('loginForm').addEventListener('submit', async e => {
@@ -1221,6 +1256,11 @@ $('loginForm').addEventListener('submit', async e => {
   const r = liMode === 'student' ? await AstApi.call('login', { role: 'student', name, pin: pw })
     : state.needSetup ? await AstApi.call('setup', { name, password: pw, setupCode: $('liCode').value })
     : await AstApi.call('login', { role: 'teacher', name, password: pw });
+  if (!r.ok && r.error === 'bad_site') {   // 主任把通關密碼換掉了：回通關密碼那一頁重打
+    pingSeq++; AstApi.setSite(''); AstApi.siteOn(true);
+    $('loginMsg').textContent = ''; $('gateMsg').textContent = '通關密碼換過了，請問班上老師新的那一組。';
+    show('gate'); return;
+  }
   if (!r.ok) { $('loginMsg').textContent = liMode === 'teacher' && state.needSetup && r.error === 'forbidden' ? '啟用碼不對，請到試算表的「設定」分頁確認。' : AstApi.message(r); return; }
   $('liPin').value = ''; $('loginMsg').textContent = '';
   if (await afterAuth(r)) { if (state.user.role !== 'student') location.hash = '#staff'; route(); }
@@ -1353,7 +1393,7 @@ async function resume() {
     if (r.ok && await afterAuth(r)) { route(); return; }
     AstApi.logout();
   }
-  show('login'); setupLogin();
+  enterLogin();
 }
 async function start(d) {
   if (d && Array.isArray(d.log)) d.log.forEach(r => gLog.push(r));
