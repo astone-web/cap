@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亞斯大會考歷屆大補帖</title>
+<meta name="claude:search" content="亞斯大文教的國中教育會考歷屆試題站。學生用姓名和四位數密碼登入，依年度、科目、題號、難度查 111 到 115 年每一題的題目、正解、知識點、重點快速解和口語超詳解，先作答再看詳解，累積經驗值升段位，錯題自動進錯題本再考。老師後台可以建立學生名單、列印分冊的弱點檢測卷與詳解本、掃描答案卡登錄到學生帳號、看每位學生各知識點的弱點。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* 版面想法：無印的紙色與細線、特斯拉的大留白與黑色實心按鈕、襯線標題帶文青氣。單一淺色主題。 */
+:root{
+  --paper:#f2efe7; --card:#fbfaf7; --ink:#171a20; --ink-soft:#5c5e62; --line:#d6d0c2; --accent:#7f0019;
+  --display:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --latin:"Jost","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.85}
+a{color:inherit}
+img{max-width:100%;height:auto}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+[hidden]{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+.eyebrow{font-family:var(--latin);font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:56px}
+.brand{font-family:var(--display);font-weight:700;font-size:17px;letter-spacing:.32em;text-decoration:none}
+.nav{display:flex;gap:18px}
+.nav a{font-size:13px;letter-spacing:.14em;text-decoration:none;color:var(--ink-soft);padding:4px 0}
+.nav a[aria-current="true"]{color:var(--ink);border-bottom:1px solid var(--ink)}
+.lvpill{display:inline-flex;align-items:center;gap:8px;margin-left:auto;padding:6px 0 6px 14px;text-decoration:none;color:var(--ink);font:500 13px var(--latin);letter-spacing:.08em;white-space:nowrap}
+.lvpill i{display:block;width:44px;height:2px;background:var(--line)}
+.lvpill u{display:block;height:2px;background:var(--ink);text-decoration:none;transition:width .4s}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:12px 20px;border-radius:4px;background:var(--ink);color:var(--paper);font-size:14px;letter-spacing:.08em;box-shadow:0 6px 24px rgba(23,26,32,.18)}
+.lvpill .lvrk{color:var(--rc,var(--ink));font-family:var(--body);font-weight:500;letter-spacing:.12em}
+.lvpill #lvWho{font-family:var(--body);color:var(--ink-soft);letter-spacing:.1em}
+.lvpill.teacher i{display:none}
+#navOut{border:0;background:none;padding:4px 0;font:400 13px var(--body);letter-spacing:.14em;color:var(--ink-soft);cursor:pointer}
+body[data-role="teacher"] .meter,body[data-role="teacher"] #me{display:none}
+.rank{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--rc)}
+.rank i,.emblem{display:inline-block;width:13px;height:15px;background:var(--rc,var(--ink));clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+@media (max-width:600px){.bar .wrap{flex-wrap:wrap;height:auto;padding-top:12px;padding-bottom:10px;row-gap:8px}.nav{order:3;width:100%;gap:24px}}
+</style>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#" aria-label="回到選題首頁">亞斯大文教</a>
+    <nav class="nav" id="nav" hidden aria-label="主選單"><a href="#" id="navHome">歷屆解析</a><a href="#weak" id="navWeak">我的弱點</a><a href="#staff" id="navStaff" hidden>老師後台</a><button type="button" id="navOut">登出</button></nav>
+    <a class="lvpill" id="lvPill" href="#" hidden aria-label="我的練功等級"><span id="lvWho"></span><span class="lvrk" id="lvText"></span><i><u id="lvBar" style="width:0"></u></i></a>
+  </div>
+</header>
+
+<!-- 通關密碼 -->
+<style>
+.gate{padding:72px 0 96px}
+.gate h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,9vw,52px);letter-spacing:.14em;line-height:1.3;margin:14px 0 10px;text-wrap:balance}
+.gate p{margin:0;color:var(--ink-soft)}
+.gate form{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px;max-width:420px}
+.gate input{flex:1 1 200px;height:48px;padding:0 14px;border:1px solid var(--ink);border-radius:4px;background:var(--card);font:inherit;letter-spacing:.2em}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 28px;border-radius:4px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);font:500 15px var(--body);letter-spacing:.24em;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn[aria-disabled="true"]{opacity:.28;pointer-events:none}
+.gate .msg{min-height:28px;margin-top:14px;font-size:14px;color:var(--accent)}
+.gate small{display:block;margin-top:28px;font-size:13px;color:var(--ink-soft)}
+</style>
+<main id="gate" class="gate">
+  <div class="wrap">
+    <div class="eyebrow">Students only</div>
+    <h1>會考歷屆大補帖</h1>
+    <p>寫歷屆卡住的時候，來這裡查那一題。</p>
+    <form id="gateForm" autocomplete="off">
+      <input id="passcode" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="通關密碼" placeholder="通關密碼">
+      <button class="btn" type="submit">進入</button>
+    </form>
+    <div class="msg" id="gateMsg" role="alert"></div>
+    <small>這個網站只開放給亞斯大的學生，密碼請問班上老師。</small>
+  </div>
+</main>
+
+<!-- 選題 -->
+<style>
+.hero{display:grid;grid-template-columns:1fr auto;gap:24px;padding:56px 0 40px;border-bottom:1px solid var(--line)}
+.hero h1{font-family:var(--display);font-weight:700;font-size:clamp(32px,8.4vw,50px);letter-spacing:.14em;line-height:1.3;margin:14px 0 18px;text-wrap:balance}
+.hero p{margin:0;max-width:30em;color:var(--ink-soft)}
+.motto{writing-mode:vertical-rl;font-family:var(--display);font-size:14px;letter-spacing:.42em;color:var(--ink-soft);border-left:1px solid var(--line);padding-left:14px;align-self:start}
+.step{display:grid;grid-template-columns:56px 1fr;gap:8px 12px;padding:30px 0;border-bottom:1px solid var(--line)}
+.step .no{font-family:var(--latin);font-weight:300;font-size:30px;line-height:1.2;color:var(--ink-soft)}
+.step h2{font-family:var(--display);font-size:17px;font-weight:700;letter-spacing:.3em;margin:6px 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:baseline;gap:8px;min-height:44px;padding:9px 18px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font:500 15px var(--body);letter-spacing:.14em;text-decoration:none;cursor:pointer}
+.chip small{font-family:var(--latin);font-size:12px;letter-spacing:.06em;opacity:.62}
+.chip[aria-current="true"]{background:var(--ink);color:var(--paper)}
+.note{margin:12px 0 0;font-size:13px;color:var(--ink-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:8px}
+.cell{display:flex;align-items:center;justify-content:center;height:46px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--ink-soft);font:400 15px var(--latin);font-variant-numeric:tabular-nums;text-decoration:none}
+.cell.has{border-color:var(--ink);background:var(--card);color:var(--ink);font-weight:500}
+.cell.nc{font-family:var(--body);font-size:13px;letter-spacing:.06em}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:14px 0 0;font-size:13px;color:var(--ink-soft)}
+.legend i{display:inline-block;width:14px;height:14px;margin-right:6px;border:1px solid var(--line);border-radius:3px;vertical-align:-2px}
+.legend i.has{border-color:var(--ink);background:var(--card)}
+.foot{padding:28px 0 56px;font-size:12px;line-height:1.9;color:var(--ink-soft)}
+.cell{position:relative}
+.cell.m1{box-shadow:inset 0 -3px 0 var(--line)}
+.cell.m2{box-shadow:inset 0 -3px 0 var(--ink)}
+.cell.m3{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cell.redo::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.legend i.m1{box-shadow:inset 0 -3px 0 var(--line);border-color:var(--ink)}
+.legend i.m2{box-shadow:inset 0 -3px 0 var(--ink);border-color:var(--ink)}
+.legend i.m3{background:var(--ink);border-color:var(--ink)}
+.legend i.redo{border:0;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.me{display:grid;grid-template-columns:auto 1fr;gap:18px 32px;align-items:center;margin:0 0 8px;padding:22px 24px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.me-num{display:flex;align-items:baseline;gap:10px;margin-top:4px}
+.me-num b{font:700 34px/1.1 var(--display);letter-spacing:.14em;color:var(--rc,var(--ink))}
+.me-num .emblem{width:26px;height:30px;align-self:center}
+.cell.dim{opacity:.22}
+.dchips{margin-bottom:14px}
+.dchips .chip{min-height:38px;padding:6px 14px;font-size:13px}
+.me-num em{font-style:normal;font-size:14px;letter-spacing:.2em;color:var(--ink-soft)}
+.bar2{height:3px;background:var(--line)}
+.bar2 i{display:block;height:3px;width:0;background:var(--ink);transition:width .5s}
+.me-bar p{margin:8px 0 0;font-size:13px;color:var(--ink-soft)}
+.me-stats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0;padding:14px 0 0;border-top:1px solid var(--line);list-style:none}
+.me-stats li{font-size:12px;letter-spacing:.08em;color:var(--ink-soft)}
+.me-stats b{display:block;font:500 22px/1.3 var(--latin);color:var(--ink)}
+.me-note{grid-column:1/-1;margin:0;font-size:12px;line-height:1.8;color:var(--ink-soft)}
+@media (max-width:560px){.me{grid-template-columns:1fr;padding:18px}.me-stats{grid-template-columns:repeat(2,1fr);gap:14px 8px}}
+</style>
+<main id="home" hidden>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">CAP Archive · 111–115</div>
+        <h1>會考歷屆大補帖</h1>
+        <p>寫歷屆卡住的時候，來這裡查那一題。趕時間看「重點快速解」，想弄懂就看「口語超詳解」。</p>
+      </div>
+      <div class="motto" aria-hidden="true">訂正比分數更重要</div>
+    </section>
+    <section class="me" id="me" aria-label="我的練功紀錄">
+      <div>
+        <div class="eyebrow">練功等級</div>
+        <div class="me-num"><i class="emblem" aria-hidden="true"></i><b id="meLv">青銅 III</b><em id="meTitle">Lv 1</em></div>
+      </div>
+      <div class="me-bar"><div class="bar2"><i id="meBar"></i></div><p id="meNext"></p></div>
+      <ul class="me-stats">
+        <li><b id="stSeen">0</b>練過的題</li>
+        <li><b id="stL2">0</b>熟練（滿 5 次）</li>
+        <li><b id="stL3">0</b>精通（滿 10 次）</li>
+        <li><b id="stRedo">0</b>等你訂正</li>
+      </ul>
+      <p class="me-note">每一題停留滿 15 秒算練功 1 次，同一題最多算 10 次。先作答再看詳解，第一次就答對加 20 經驗，答錯之後回來訂正成功加 15。段位從青銅、白銀、黃金、白金、鑽石、大師、宗師一路到傳說。</p>
+    </section>
+    <section class="step">
+      <div class="no">01</div>
+      <div>
+        <h2>年度</h2>
+        <div class="chips" id="years"></div>
+        <p class="note" id="pendingNote"></p>
+      </div>
+    </section>
+    <section class="step">
+      <div class="no">02</div>
+      <div>
+        <h2>科目</h2>
+        <div class="chips" id="subjects"></div>
+      </div>
+    </section>
+    <section class="step">
+      <div class="no">03</div>
+      <div>
+        <h2>題號</h2>
+        <div class="chips dchips" id="dChips"></div>
+        <div class="grid" id="grid"></div>
+        <div class="wk-go" id="dGo" style="margin:16px 0 0"></div>
+        <div class="legend"><span><i class="has"></i>已有解析</span><span><i></i>目前只有題目和答案</span><span><i class="m1"></i>練過</span><span><i class="m2"></i>熟練</span><span><i class="m3"></i>精通</span><span><i class="redo"></i>等你訂正</span></div>
+        <p class="note">難度的星等是亞斯大依題型估的，不是官方通過率。</p>
+        <p class="note" id="subjectNote"></p>
+      </div>
+    </section>
+    <footer class="foot">試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。</footer>
+  </div>
+</main>
+
+<!-- 單題 -->
+<style>
+.q-head{padding:28px 0 26px;border-bottom:1px solid var(--line)}
+.back{display:inline-block;margin-bottom:22px;font-size:14px;letter-spacing:.12em;color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+.q-head h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,7.4vw,42px);letter-spacing:.12em;line-height:1.35;margin:10px 0 16px;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{padding:2px 10px;border:1px solid var(--line);font-size:13px;letter-spacing:.08em;color:var(--ink-soft)}
+.sec{padding:30px 0;border-bottom:1px solid var(--line)}
+.sec>h2{display:flex;align-items:baseline;gap:12px;font-family:var(--display);font-size:18px;font-weight:700;letter-spacing:.3em;margin:0 0 16px}
+.sec>h2 span{font-family:var(--body);font-size:12px;font-weight:400;letter-spacing:.14em;color:var(--ink-soft)}
+.paper{display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:4px;background:#fff;cursor:zoom-in}
+.paper+.paper{margin-top:12px}
+@media (max-width:560px){.paper{width:calc(100% + 40px);margin-left:-20px;margin-right:-20px;padding:10px 6px;border-left:0;border-right:0;border-radius:0}}
+.crop{display:block;overflow:hidden;margin:0 auto}
+.crop img{display:block;max-width:none;height:auto}
+.cap{margin:8px 0 0;font-size:12px;color:var(--ink-soft)}
+.glabel{margin:0 0 8px;font-size:13px;letter-spacing:.14em;color:var(--ink-soft)}
+.glabel~.glabel{margin-top:18px}
+.answer{display:flex;align-items:center;gap:18px}
+.seal{display:flex;align-items:center;justify-content:center;width:64px;height:64px;border:2px solid var(--accent);border-radius:6px;color:var(--accent);font:700 34px var(--display)}
+.answer p{margin:0;font-size:14px;color:var(--ink-soft)}
+.prose p{margin:0 0 12px;max-width:34em}
+.prose p:last-child{margin-bottom:0}
+.prose .opt{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-right:8px;border:1px solid var(--ink);border-radius:50%;font:500 13px var(--latin);vertical-align:1px}
+.prose .opt.ok{border-color:var(--accent);background:var(--accent);color:#fff}
+.memo{margin:18px 0 0;padding:10px 14px;border-left:3px solid var(--accent);background:var(--card);font-weight:500}
+.memo b{display:block;font-size:12px;font-weight:400;letter-spacing:.2em;color:var(--ink-soft)}
+.part{margin-top:24px}
+.part:first-of-type{margin-top:0}
+.part h3{font-size:14px;font-weight:700;letter-spacing:.2em;margin:0 0 8px}
+.part h3::before{content:"";display:inline-block;width:14px;height:1px;margin-right:10px;background:var(--ink);vertical-align:5px}
+.empty{margin:0;color:var(--ink-soft)}
+.pager{display:flex;gap:12px;padding:30px 0 12px}
+.pager .btn{flex:1;padding:0 12px}
+.katex{font-size:1.06em}
+/* 各科的拆解方式：英文逐字翻譯與文法上色、線索卡、步驟、推理路線、類似題 */
+.gl{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px 6px;margin:0 0 10px;padding:16px 12px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.tk{display:inline-flex;flex-direction:column;align-items:center;--c:#8b8b8b}
+.tk b{padding:0 2px;border-bottom:2px solid var(--c);font:500 17px/1.5 var(--latin)}
+.tk i{max-width:9em;margin-top:3px;font-style:normal;font-size:12px;line-height:1.45;color:var(--c);text-align:center}
+.tk.pn b{border-bottom-color:transparent}
+.tk.key b{background:#f6e9c9}
+.r-S{--c:#1f4e79}.r-V{--c:#7f0019}.r-O{--c:#2f6b3a}.r-M{--c:#8a5a00}.r-A{--c:#8a5a00}.r-T{--c:#5b3a7a}.r-C{--c:#0f6b6b}
+.gr,.clues,.steps,.simlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gr li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.rk{display:inline-block;min-width:5.6em;margin-top:3px;padding:1px 8px;border-radius:3px;background:var(--c,#8b8b8b);color:#fff;font-size:12px;line-height:1.7;letter-spacing:.06em;text-align:center}
+.clues li{display:grid;grid-template-columns:6.2em 1fr;gap:2px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.clues b{font-size:13px;font-weight:500;letter-spacing:.06em;color:var(--ink-soft)}
+.clues em{grid-column:2;font-style:normal;font-size:14px;color:var(--accent)}
+.steps li{display:grid;grid-template-columns:42px 1fr;gap:8px}
+.sn{font:300 26px/1.25 var(--latin);color:var(--ink-soft)}
+.steps b{font-size:14px;letter-spacing:.1em}
+.steps p{margin:2px 0 0}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.chain span{padding:6px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--card);font-size:14px}
+.chain i{font-style:normal;color:var(--ink-soft)}
+.try{padding:14px 14px 12px;border:1px solid var(--line);border-radius:4px;background:#fff}
+.try summary{margin-top:8px;font-size:14px;letter-spacing:.1em;text-decoration:underline;cursor:pointer}
+.try details p{margin-top:8px;color:var(--accent)}
+.simlist{margin-top:14px}
+.simlist a{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--card);text-decoration:none}
+.simlist a small{color:var(--ink-soft);font-size:13px;text-align:right}
+.sublabel{margin:0 0 8px;font-size:13px;letter-spacing:.14em;color:var(--ink-soft)}
+.meter{margin:18px 0 0;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.ticks{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.ticks i{height:6px;border-radius:1px;background:var(--line)}
+.ticks i.on{background:var(--ink)}
+.ticks i.now{background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+.ticks i:nth-child(5),.ticks i:nth-child(10){height:10px;margin-top:-2px}
+.meter p{margin:10px 0 0;font-size:13px;line-height:1.7;color:var(--ink-soft)}
+.meter p b{font-weight:500;color:var(--ink)}
+.choices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px}
+.choice{height:60px;border:1px solid var(--ink);border-radius:6px;background:transparent;color:var(--ink);font:500 22px var(--latin);cursor:pointer;transition:background .15s,color .15s}
+.choice:hover:not(:disabled){background:var(--ink);color:var(--paper)}
+.choice:focus-visible,.linkbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.choice:disabled{cursor:default;border-color:var(--line);color:var(--ink-soft)}
+.choice.right{border-color:#2f6b3a;background:#2f6b3a;color:#fff}
+.choice.wrong{border-color:var(--accent);background:var(--accent);color:#fff}
+.verdict{min-height:1.7em;margin:14px 0 0;font-size:15px;line-height:1.7}
+.verdict b{font-weight:500}
+.verdict .gain{margin-left:8px;font:500 13px var(--latin);letter-spacing:.06em;color:var(--accent)}
+.linkbtn{margin-top:6px;padding:10px 0;border:0;background:none;color:var(--ink-soft);font:400 13px var(--body);letter-spacing:.08em;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+</style>
+<main id="question" hidden>
+  <div class="wrap">
+    <section class="q-head">
+      <p class="qqueue" id="qQueue" hidden></p>
+      <a class="back" id="qBack" href="#">回題號列表</a>
+      <div class="eyebrow" id="qEyebrow"></div>
+      <h1 id="qTitle"></h1>
+      <div class="tags" id="qTags"></div>
+      <div class="meter" aria-live="polite">
+        <div class="ticks" id="qTicks" aria-hidden="true"></div>
+        <p id="qMeterText"></p>
+      </div>
+    </section>
+    <section class="sec">
+      <h2>題目<span>點圖可以放大</span></h2>
+      <div id="qPaper"></div>
+    </section>
+    <section class="sec" id="secTry">
+      <h2>作答<span id="qTryHint">選完才看得到詳解</span></h2>
+      <div class="choices" id="qChoices"></div>
+      <p class="verdict" id="qVerdict" aria-live="polite"></p>
+      <button type="button" class="linkbtn" id="qSkip">不作答，直接看詳解</button>
+    </section>
+    <div id="qReveal" hidden>
+    <section class="sec" id="secAnswer">
+      <h2>正解</h2>
+      <div class="answer"><div class="seal" id="qSeal"></div><p>心測中心公布的參考答案</p></div>
+    </section>
+    <section class="sec">
+      <h2>重點快速解<span>30 秒看完</span></h2>
+      <div class="prose" id="qQuick"></div>
+    </section>
+    <section class="sec">
+      <h2>口語超詳解<span>亞斯大老師陪你走一遍</span></h2>
+      <div class="prose" id="qDetail"></div>
+    </section>
+    <section class="sec" id="secSim">
+      <h2>類似題<span>同一個知識點再練</span></h2>
+      <div class="prose" id="qSim"></div>
+    </section>
+    </div>
+    <nav class="pager" aria-label="換題">
+      <a class="btn ghost" id="qPrev" href="#">上一題</a>
+      <a class="btn" id="qNext" href="#">下一題</a>
+    </nav>
+    <footer class="foot">試題與參考答案出處：國中教育會考（國立臺灣師範大學心理與教育測驗研究發展中心）。解析由亞斯大文教編寫。</footer>
+  </div>
+</main>
+
+<!-- 登入 -->
+<main id="login" class="gate" hidden>
+  <div class="wrap">
+    <div class="eyebrow">Sign in</div>
+    <h1>會考歷屆大補帖</h1>
+    <p id="loginLead"></p>
+    <div class="chips" style="margin-top:28px">
+      <button type="button" class="chip" id="tabStu" aria-current="true">學生</button>
+      <button type="button" class="chip" id="tabTea" aria-current="false">老師</button>
+    </div>
+    <form id="loginForm" autocomplete="off" style="margin-top:18px">
+      <input id="liName" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="姓名" placeholder="姓名">
+      <input id="liPin" type="password" autocomplete="off" aria-label="密碼" placeholder="4 位數密碼">
+      <input id="liCode" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="啟用碼" placeholder="啟用碼（在試算表的設定分頁）" hidden>
+      <button class="btn" type="submit" id="liGo">登入</button>
+    </form>
+    <div class="msg" id="loginMsg" role="alert"></div>
+    <small id="loginNote"></small>
+  </div>
+</main>
+
+<!-- 老師後台 -->
+<main id="staff" hidden>
+  <div class="wrap">
+    <section class="q-head">
+      <div class="eyebrow">Staff</div>
+      <h1>老師後台</h1>
+      <div class="chips" id="stTabs"></div>
+    </section>
+    <div id="stBody"></div>
+    <footer class="foot" id="stFoot"></footer>
+  </div>
+</main>
+
+<!-- 弱點與錯題 -->
+<style>
+.qqueue{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 18px;padding:10px 14px;border-radius:4px;background:var(--ink);color:var(--paper);font-size:13px;letter-spacing:.1em}
+.qqueue b{font:500 14px var(--latin);letter-spacing:.06em}
+.wk-lead{margin:0;font-size:15px;line-height:1.9;color:var(--ink-soft)}
+.wk-lead b{font:500 17px var(--latin);color:var(--ink)}
+.wk-empty{margin:0;padding:18px;border:1px dashed var(--line);border-radius:6px;font-size:14px;line-height:1.9;color:var(--ink-soft)}
+.wk-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-bottom:22px}
+.wk-go span{font-size:13px;color:var(--ink-soft)}
+.wk-sub{margin:26px 0 10px;font:700 17px var(--display);letter-spacing:.2em}
+.wk-sub:first-child{margin-top:0}
+.wk-book{margin:22px 0 8px;font-size:12px;letter-spacing:.22em;color:var(--ink-soft)}
+.trow{display:grid;grid-template-columns:1fr 92px 54px 76px 84px;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.trow:last-child{border-bottom:1px solid var(--line)}
+.tname{font-size:15px;line-height:1.5}
+.tname small{display:block;font-size:12px;color:var(--ink-soft)}
+.tbar{height:3px;background:var(--line)}
+.tbar i{display:block;height:3px;background:var(--ink)}
+.tnum{font:400 14px var(--latin);font-variant-numeric:tabular-nums;color:var(--ink-soft);text-align:right}
+.st{font-size:12px;letter-spacing:.12em;color:var(--ink-soft);text-align:center}
+.st-weak .st{color:#fff;background:var(--accent);border-radius:3px;padding:3px 0}
+.st-weak .tbar i{background:var(--accent)}
+.st-redo .st{color:var(--accent);border:1px solid var(--accent);border-radius:3px;padding:2px 0}
+.st-good .st{color:#2f6b3a}
+.mini{flex:none;white-space:nowrap;height:36px;padding:0 12px;border:1px solid var(--ink);border-radius:4px;background:transparent;color:var(--ink);font:500 13px var(--body);letter-spacing:.1em;cursor:pointer}
+.mini:hover{background:var(--ink);color:var(--paper)}
+.mini:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rgroup{padding:14px 0;border-top:1px solid var(--line)}
+.rgroup:last-child{border-bottom:1px solid var(--line)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.rhead b{font-weight:500;font-size:15px}
+.rhead small{margin-left:8px;font:400 13px var(--latin);color:var(--accent)}
+.rlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini{display:inline-flex;align-items:center;text-decoration:none}
+.mini.danger{background:var(--accent);border-color:var(--accent);color:#fff}
+.tlist{margin:0 0 10px;padding:0;list-style:none}
+.tlist li{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:10px 0;border-top:1px solid var(--line)}
+.tlist li:last-child{border-bottom:1px solid var(--line)}
+.tlist li span{flex:1 1 200px}
+.tlist li b{font:500 15px var(--latin)}
+.tlist li small{color:var(--ink-soft);font-size:12px}
+.hint{font-size:13px;line-height:1.8;color:var(--ink-soft)}
+.addform{display:grid;grid-template-columns:150px 1fr;gap:10px;max-width:560px}
+.addform textarea{grid-column:1/-1}
+.addform .btn{grid-column:1/-1;justify-self:start}
+.addform input,.addform select,.addform textarea,.filters input,.filters select,.pickrow select,table.stu input,table.stu select{min-height:44px;padding:8px 12px;border:1px solid var(--ink);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
+.addform textarea{line-height:1.7;resize:vertical}
+.addedbox{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 18px;margin:8px 0 0;padding:0;list-style:none}
+.pins li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted var(--line);padding:4px 0;font-size:14px}
+.pins b{font:500 16px var(--latin);letter-spacing:.12em}
+.filters,.pickrow{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.filters input{flex:1 1 140px}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+table.stu{width:100%;min-width:720px;border-collapse:collapse;font-size:14px}
+table.stu th{padding:10px 12px;text-align:left;font-weight:500;font-size:12px;letter-spacing:.12em;color:var(--ink-soft);border-bottom:1px solid var(--line);white-space:nowrap}
+table.stu td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.stu tr:last-child td{border-bottom:0}
+table.stu td small{display:block;font-size:12px;color:var(--ink-soft)}
+table.stu td.num{font-family:var(--latin);font-variant-numeric:tabular-nums}
+table.stu td.pin{font-size:16px;letter-spacing:.14em}
+table.stu td.warn{color:var(--accent);font-weight:500}
+table.stu tr.off td{opacity:.45}
+table.stu td.act{white-space:nowrap}
+table.stu td.act .mini{margin-right:6px;height:32px;font-size:12px}
+table.stu input{min-height:36px;padding:4px 8px;width:100%}
+.copybox{margin-top:14px;font-size:13px;color:var(--ink-soft)}
+.copybox textarea{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--card);font:13px/1.6 var(--latin)}
+.pbtns{display:flex;flex-wrap:wrap;gap:8px}
+.pbtns .btn{height:40px;padding:0 16px;font-size:13px;letter-spacing:.12em}
+.rlinks a{padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--card);font-size:13px;text-decoration:none}
+@media (max-width:600px){.trow{grid-template-columns:1fr 54px 76px;row-gap:8px}.trow .tname{grid-column:1/-1}.trow .tbar{grid-column:1}.trow .mini{grid-column:1/-1}}
+</style>
+<main id="weak" hidden>
+  <div class="wrap">
+    <section class="q-head">
+      <a class="back" id="wkBack" href="#staff" hidden>回學生名單</a>
+      <div class="eyebrow">Weak Points · Retest</div>
+      <h1 id="wkTitle">我的弱點與錯題</h1>
+      <div id="wkStudent" hidden></div>
+      <p class="wk-lead" id="wkLead"></p>
+    </section>
+    <section class="sec">
+      <h2>錯題再考<span>答對才會從這裡移走</span></h2>
+      <div id="wkRedo"></div>
+    </section>
+    <section class="sec">
+      <h2>弱點檢測<span>照科目、冊、知識點分</span></h2>
+      <div id="wkTests"></div>
+      <div class="chips" id="wkSubs"></div>
+      <div id="wkTopics" style="margin-top:22px"></div>
+    </section>
+    <footer class="foot">答對率算的是每一題第一次作答的結果，弱點檢測卷的結果也算在內。紀錄跟著帳號走。</footer>
+  </div>
+</main>
+
+<!-- 落點檢測 -->
+<style>
+.x-head{padding:36px 0 26px;border-bottom:1px solid var(--line)}
+.x-head h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,7.4vw,42px);letter-spacing:.12em;line-height:1.35;margin:10px 0 14px;text-wrap:balance}
+.x-head p{margin:0;color:var(--ink-soft);max-width:32em}
+.flow{display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;padding:0;list-style:none;font-size:13px;letter-spacing:.08em}
+.flow li::before{content:attr(data-n);font-family:var(--latin);color:var(--ink-soft);margin-right:8px}
+.plist{display:grid;gap:12px;padding:26px 0 8px}
+.pitem{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.pitem b{font-family:var(--display);letter-spacing:.08em}
+.pitem small{display:block;color:var(--ink-soft);font-size:12px}
+.drop{display:block;padding:24px 16px;border:1px dashed var(--ink);border-radius:4px;text-align:center;cursor:pointer;background:var(--card)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.drop:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.linkbtn{padding:0;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+.hint{margin:10px 0 0;font-size:13px;color:var(--ink-soft)}
+.res{margin-top:22px;padding:18px 16px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who img{height:56px;max-width:100%;border:1px solid var(--line);background:#fff}
+.who input{flex:1 1 110px;min-width:0;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;font:inherit}
+.score{display:flex;align-items:baseline;gap:10px;margin:16px 0 12px}
+.score b{font:300 46px var(--latin);line-height:1}
+.ansgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.ans{display:flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:#fff;font:400 13px var(--latin);font-variant-numeric:tabular-nums}
+.ans select{flex:1;min-width:0;border:0;background:transparent;font:500 14px var(--latin);color:inherit}
+.ans.ok{border-color:#2f6b3a}
+.ans.no{border-color:var(--accent);background:#f8ecec;color:var(--accent)}
+.ans.flag{outline:2px dashed #a47a00;outline-offset:1px}
+.kpwrap{overflow-x:auto}
+.kp{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
+.kp th,.kp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.kp th{font-weight:500;font-size:12px;letter-spacing:.14em;color:var(--ink-soft);white-space:nowrap}
+.kp td:nth-child(1),.kp td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums}
+.kp tr.weak td{color:var(--accent)}
+</style>
+
+<main id="grade" hidden>
+  <div class="wrap">
+    <section class="x-head">
+      <a class="back" href="#staff-scan">回弱點檢測卷列表</a>
+      <div class="eyebrow">Answer check</div>
+      <h1 id="gTitle"></h1>
+      <p id="gInfo"></p>
+    </section>
+    <section class="sec">
+      <h2>上傳答案卡<span>可以一次選很多張</span></h2>
+      <label class="drop" for="gFile"><input id="gFile" type="file" accept="image/*" multiple>點這裡選照片或掃描檔（JPG、PNG）</label>
+      <p class="hint">拍照時讓五個黑色方塊都入鏡，卡片盡量攤平。<button type="button" class="linkbtn" id="gDemo">手邊沒有卡片，用示範照片試試看</button></p>
+      <div id="gMsg" class="msg" role="alert"></div>
+      <div id="gResults"></div>
+    </section>
+  </div>
+</main>
+
+<!-- 放大看題目 -->
+<style>
+.zoom{position:fixed;inset:0;z-index:10;background:rgba(23,26,32,.94);overflow:auto;-webkit-overflow-scrolling:touch;padding:64px 16px 32px}
+.zoom .zb{width:min(1100px,230vw);margin:0 auto;padding:12px;border-radius:4px;background:#fff}
+.zoom button{position:fixed;top:12px;right:12px;height:40px;padding:0 18px;border:1px solid #fff;border-radius:4px;background:transparent;color:#fff;font:500 14px var(--body);letter-spacing:.2em;cursor:pointer}
+</style>
+<div class="zoom" id="zoom" hidden role="dialog" aria-label="放大的題目圖">
+  <button type="button" id="zoomClose">關閉</button>
+  <div class="zb" id="zoomBox"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="omr.js"></script>
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="staff.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const state = { key: null, manifest: null, cache: {}, sub: null, year: null };
+const STORE = 'ast-cap-pass';
+
+// ---------- 解鎖 ----------
+async function deriveKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base,
+    { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+}
+async function unseal(o) {
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(o.iv) }, state.key, b64d(o.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function unlock(pass, quiet) {
+  const msg = $('gateMsg');
+  if (!(window.crypto && crypto.subtle)) { msg.textContent = '這個瀏覽器沒辦法解鎖，請改用 Chrome 或 Safari 開啟。'; return false; }
+  let m;
+  try { m = await (await fetch('data/manifest.json')).json(); }
+  catch (e) { msg.textContent = '資料讀不到，請檢查網路後重新整理。'; return false; }
+  try {
+    state.key = await deriveKey(pass.trim().toLowerCase(), b64d(m.salt), m.iter);
+    state.manifest = await unseal(m);
+  } catch (e) {
+    state.key = null;
+    if (!quiet) msg.textContent = '密碼不對。再確認一次，或問班上老師。';
+    return false;
+  }
+  try { localStorage.setItem(STORE, pass.trim()); } catch (e) {}
+  msg.textContent = '';
+  return true;
+}
+$('gateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = $('passcode').value;
+  if (!v.trim()) { $('gateMsg').textContent = '請先輸入通關密碼。'; return; }
+  if (await unlock(v)) { $('passcode').value = ''; resume(); }
+});
+
+// ---------- 練功紀錄：跟著登入的學生帳號走（AstApi）；老師登入時只放在記憶體，不存 ----------
+const DWELL_SEC = 15, MAX_TIMES = 10;
+let prog = { xp: 0, q: {} };
+let myTests = [], myIx = {};
+const pid = (year, key, qid) => `${year}-${key}-${qid}`;
+const recOf = id => prog.q[id] || (prog.q[id] = { n: 0 });
+const xpFor = L => 25 * (L - 1) * (L + 2);            // 升到第 L 級要的累積經驗：100、250、450、700…
+const levelOf = xp => { let L = 1; while (xpFor(L + 1) <= xp) L++; return L; };
+// 段位：青銅到傳說八階，每一階再分 III、II、I
+const TIERS = [['青銅', 1, '#8c6a4a'], ['白銀', 4, '#7d858f'], ['黃金', 8, '#a8841f'], ['白金', 13, '#4f8a86'], ['鑽石', 19, '#3f66a3'], ['大師', 26, '#6b4a8c'], ['宗師', 34, '#7f0019'], ['傳說', 45, '#171a20']];
+function rankOf(L) {
+  let i = 0;
+  while (i + 1 < TIERS.length && L >= TIERS[i + 1][1]) i++;
+  const lo = TIERS[i][1], hi = i + 1 < TIERS.length ? TIERS[i + 1][1] : lo + 15;
+  const d = Math.min(2, Math.floor((L - lo) * 3 / (hi - lo)));
+  return { tier: TIERS[i][0], div: ['III', 'II', 'I'][d], color: TIERS[i][2], name: TIERS[i][0] + ' ' + ['III', 'II', 'I'][d], idx: i * 3 + d };
+}
+const mastery = n => n >= 10 ? 3 : n >= 5 ? 2 : n >= 1 ? 1 : 0;
+// 老師登錄的紙本檢測，整理成：每一題最早那次的對錯、最近一次答錯是第幾次檢測
+function testIndex(tests) {
+  const ix = {};
+  for (const t of tests || []) for (const it of t.items || []) {
+    const e = ix[it[0]] || (ix[it[0]] = { firstK: t.k, firstOk: it[2], wrongK: 0 });
+    if (t.k < e.firstK) { e.firstK = t.k; e.firstOk = it[2]; }
+    if (!it[2] && t.k > e.wrongK) e.wrongK = t.k;
+  }
+  return ix;
+}
+const mineView = () => ({ q: prog.q, ix: myIx });
+// 還沒訂正：線上答錯還沒答對，或紙本檢測答錯之後還沒在線上答對
+const redoOf = (id, v) => { const r = v.q[id], e = v.ix[id]; return !!((r && r.ok === 0 && !r.fix) || (e && e.wrongK > ((r && r.pk) || 0))); };
+const doneOf = (id, v) => { const r = v.q[id]; return !!((r && r.a && r.a !== '-') || v.ix[id]); };
+const firstOkOf = (id, v) => { const e = v.ix[id], r = v.q[id]; return e ? e.firstOk === 1 : !!(r && r.ok === 1); };
+function summaryOf(xp, q, tests) {
+  const v = { q, ix: testIndex(tests) };
+  let done = 0, redo = 0, m2 = 0, m3 = 0;
+  for (const it of allItems()) { if (doneOf(it.pid, v)) done++; if (redoOf(it.pid, v)) redo++; }
+  for (const r of Object.values(q)) { if (r.n >= 5) m2++; if (r.n >= 10) m3++; }
+  return { xp, done, redo, m2, m3, tests: (tests || []).length };
+}
+let toastTimer = 0;
+function toast(text) {
+  let t = $('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = text; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+function drawLevel() {
+  const teacher = !!state.user && state.user.role !== 'student';
+  const L = levelOf(prog.xp), a = xpFor(L), b = xpFor(L + 1), pct = Math.round((prog.xp - a) / (b - a) * 100), rk = rankOf(L);
+  $('lvWho').textContent = state.user ? state.user.name : '';
+  $('lvText').textContent = teacher ? '' : rk.name;
+  $('lvPill').style.setProperty('--rc', rk.color);
+  $('lvPill').classList.toggle('teacher', teacher);
+  $('lvBar').style.width = pct + '%';
+  $('meLv').textContent = rk.name; $('meTitle').textContent = 'Lv ' + L; $('meBar').style.width = pct + '%';
+  $('me').style.setProperty('--rc', rk.color);
+  const nextTier = TIERS.find(t => t[1] > L);
+  $('meNext').textContent = `目前 ${prog.xp} 經驗，再 ${b - prog.xp} 升到 Lv ${L + 1}` + (nextTier ? `；到 Lv ${nextTier[1]} 升上${nextTier[0]}` : '');
+  $('stSeen').textContent = Object.values(prog.q).filter(r => r.n >= 1).length;
+  if (state.manifest) {
+    const s = summaryOf(prog.xp, prog.q, myTests);
+    $('stL2').textContent = s.m2; $('stL3').textContent = s.m3; $('stRedo').textContent = s.redo;
+  }
+}
+function award(gain) {
+  if (!gain) return;
+  const L0 = levelOf(prog.xp), r0 = rankOf(L0);
+  prog.xp += gain; saveProg(); drawLevel();
+  const L1 = levelOf(prog.xp), r1 = rankOf(L1);
+  if (r1.idx > r0.idx) toast(`升上 ${r1.name}`);
+  else if (L1 > L0) toast(`升到 Lv ${L1}`);
+}
+// 存檔：改動後等 2.5 秒一起送，離開頁面時再補送一次
+let syncTimer = 0, syncDirty = false;
+function saveProg() {
+  if (!state.user || state.user.role !== 'student') return;
+  syncDirty = true; clearTimeout(syncTimer); syncTimer = setTimeout(flushProg, 2500);
+}
+async function flushProg(keepalive) {
+  if (!syncDirty || !state.user || state.user.role !== 'student') return;
+  syncDirty = false; clearTimeout(syncTimer);
+  const r = await AstApi.call('saveProgress', { progress: { xp: prog.xp, q: prog.q }, sum: summaryOf(prog.xp, prog.q, myTests) }, keepalive === true);
+  if (!r.ok) {
+    syncDirty = true;
+    if (r.error === 'auth' || r.error === 'inactive') { toast('登入過期了，請重新登入'); doLogout(); }
+    else { clearTimeout(syncTimer); syncTimer = setTimeout(flushProg, 15000); }      // 伺服器忙或斷線，15 秒後再送一次
+  }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushProg(true); });
+// 停留計時：分頁在前景才算秒，滿 15 秒這一次就算數；要再算一次得重新點進來
+let dwell = null;
+function drawMeter() {
+  if (!dwell) return;
+  const r = recOf(dwell.id), n = r.n || 0, m = mastery(n);
+  const pctNow = dwell.done ? 100 : Math.round(dwell.t / DWELL_SEC * 100);
+  $('qTicks').innerHTML = Array.from({ length: MAX_TIMES }, (_, i) => {
+    const now = !dwell.done && i === n && n < MAX_TIMES;
+    return `<i class="${i < n ? 'on' : now ? 'now' : ''}"${now ? ` style="--p:${pctNow}%"` : ''}></i>`;
+  }).join('');
+  const lv = ['還沒練過', '練過', '熟練', '精通'][m];
+  let tail;
+  if (n >= MAX_TIMES) tail = '這一題練滿了，換一題繼續。';
+  else if (dwell.done) tail = `這次算數了，<b>+10 經驗</b>。${n < 5 ? `再 ${5 - n} 次到熟練` : `再 ${10 - n} 次到精通`}。`;
+  else tail = `再停留 <b>${DWELL_SEC - dwell.t}</b> 秒，這次就算數。`;
+  $('qMeterText').innerHTML = `這一題練功 <b>${n}</b> / ${MAX_TIMES} 次（${lv}）。${tail}`;
+}
+function stopDwell() { if (dwell) { clearInterval(dwell.iv); dwell = null; } }
+function startDwell(id) {
+  stopDwell();
+  if (!state.user || state.user.role !== 'student') return;
+  const r = recOf(id);
+  dwell = { id, t: 0, done: (r.n || 0) >= MAX_TIMES };
+  dwell.iv = setInterval(() => {
+    if (!dwell || dwell.done || document.visibilityState !== 'visible') return;
+    dwell.t++;
+    if (dwell.t >= DWELL_SEC) {
+      dwell.done = true;
+      const rec = recOf(dwell.id), was = mastery(rec.n || 0);
+      rec.n = (rec.n || 0) + 1;
+      award(10);
+      const now = mastery(rec.n);
+      if (now > was && now >= 2) toast(now === 3 ? '這一題精通了' : '這一題熟練了');
+    }
+    drawMeter();
+  }, 1000);
+  drawMeter();
+}
+
+// ---------- 資料 ----------
+const yearObj = y => state.manifest.years.find(o => o.year === y);
+const yearOf = () => yearObj(state.year) || state.manifest.years[0];
+const subMeta = key => yearOf().subjects.find(s => s.key === key);
+async function loadSubject(key) {
+  const ck = yearOf().year + '-' + key;
+  if (!state.cache[ck]) state.cache[ck] = await unseal(await (await fetch(subMeta(key).file)).json());
+  return state.cache[ck];
+}
+// ---------- 正式站：題目圖和 PDF 也加密（檔名多 .bin，前 12 bytes 是 iv），用到才解開 ----------
+const TINY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+const blobs = {};
+function assetURL(path, type) {
+  if (!blobs[path]) blobs[path] = (async () => {
+    const r = await fetch(path + '.bin');
+    if (!r.ok) throw new Error('fetch ' + r.status);
+    const buf = new Uint8Array(await r.arrayBuffer());
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.subarray(0, 12) }, state.key, buf.subarray(12));
+    return URL.createObjectURL(new Blob([pt], { type }));
+  })().catch(e => { delete blobs[path]; throw e; });
+  return blobs[path];
+}
+function hydrate(root) {
+  if (!root.querySelectorAll) return;
+  const list = root.matches('img[data-sp]') ? [root] : root.querySelectorAll('img[data-sp]');
+  for (const im of list) {
+    const sp = im.dataset.sp;
+    im.removeAttribute('data-sp');
+    assetURL(sp, 'image/webp').then(u => { im.src = u; }).catch(() => { im.alt = '圖片讀不到，請重新整理'; });
+  }
+}
+new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) hydrate(n); }).observe(document.documentElement, { childList: true, subtree: true });
+document.addEventListener('click', async e => {
+  const a = e.target.closest ? e.target.closest('a[data-pdf]') : null;
+  if (!a) return;
+  e.preventDefault();
+  if (a.dataset.busy) return;
+  const label = a.dataset.label || a.textContent;
+  a.dataset.label = label; a.dataset.busy = '1'; a.textContent = '準備中…';
+  const w = window.open('', '_blank');   // 先開分頁，解密完再導過去，才不會被擋彈出視窗
+  try {
+    const u = await assetURL(a.dataset.pdf, 'application/pdf');
+    if (w) w.location.href = u;
+    else { const d = document.createElement('a'); d.href = u; d.download = a.dataset.pdf.split('/').pop(); document.body.appendChild(d); d.click(); d.remove(); }
+    a.textContent = label;
+  } catch (err) {
+    if (w) w.close();
+    a.textContent = '打不開，再按一次';
+  }
+  delete a.dataset.busy;
+});
+// 題目圖放在長條圖裡，im = [檔案, 起點 y, 寬, 高, 長條圖寬]，用 CSS 只露出這一題
+const cropHTML = (im, alt) => `<span class="crop" style="width:${Math.min(100, im[2] / 9.52).toFixed(2)}%;aspect-ratio:${im[2]}/${im[3]}"><img ${state.manifest.enc ? `src="${TINY}" data-sp="${im[0]}"` : `src="${im[0]}"`} alt="${alt}" style="width:${(im[4] / im[2] * 100).toFixed(3)}%;margin-top:-${(im[1] / im[2] * 100).toFixed(3)}%"></span>`;
+const qLabel = q => q.nc ? `非選擇題 第 ${q.n} 題` : `第 ${q.n} 題`;
+const hashOf = (key, q) => `#y${yearOf().year}-${key}` + (q ? `-${q.id}` : '');
+
+// ---------- 畫面 ----------
+function show(id) {
+  for (const v of ['gate', 'login', 'home', 'question', 'weak', 'staff', 'grade']) $(v).hidden = v !== id;
+  const out = id === 'gate' || id === 'login', teacher = !!state.user && state.user.role !== 'student';
+  $('nav').hidden = out; $('lvPill').hidden = out;
+  if (id !== 'question') stopDwell();
+  const inStaff = id === 'staff' || id === 'grade' || (id === 'weak' && !!state.view);
+  $('navWeak').hidden = teacher; $('navStaff').hidden = !teacher;
+  $('navHome').setAttribute('aria-current', String(!inStaff && id !== 'weak'));
+  $('navWeak').setAttribute('aria-current', String(id === 'weak' && !state.view));
+  $('navStaff').setAttribute('aria-current', String(inStaff));
+}
+const topicName = id => { const t = state.manifest.topics[id]; return t ? t[0].replace(/（.*$/, '') : ''; };
+// 數學排版元件沒載入時，把算式改成看得懂的純文字
+function plainMath(s) {
+  return s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1/$2').replace(/\\sqrt\{([^{}]+)\}/g, '√$1')
+    .replace(/\\times/g, '×').replace(/\\div/g, '÷').replace(/\\angle\s*/g, '∠').replace(/\^\\circ/g, '°')
+    .replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\\[,;! ]/g, ' ')
+    .replace(/\\overline\{([^{}]+)\}/g, '$1').replace(/\\(?:text|mathrm)\{([^{}]+)\}/g, '$1')
+    .replace(/\\(le|leq)\b/g, '≤').replace(/\\(ge|geq)\b/g, '≥').replace(/\\neq?\b/g, '≠').replace(/\\pm\b/g, '±')
+    .replace(/\\l?dots\b/g, '…').replace(/\\cdot\b/g, '·').replace(/\\pi\b/g, 'π').replace(/\\triangle\s*/g, '△')
+    .replace(/\\parallel\b/g, '∥').replace(/\\perp\b/g, '⊥').replace(/\\approx\b/g, '≈').replace(/\\circ\b/g, '°')
+    .replace(/\\%/g, '%').replace(/\\(left|right|quad|,)/g, '').replace(/\\[a-zA-Z]+/g, '').replace(/[{}]/g, '');
+}
+function inline(text) {
+  const html = esc(text);
+  return window.katex ? html : html.replace(/\$([^$]+)\$/g, (m, x) => plainMath(x));
+}
+// 各科的拆解區塊：英文逐字翻譯與文法、線索、步驟、推理路線
+function vizHTML(q) {
+  let h = '';
+  if (q.gloss) h += `<div class="part"><h3>逐字翻譯</h3>${q.gloss.map(sn => `<div class="gl">${sn.map(t =>
+    `<span class="tk${t[2] ? ' r-' + t[2] : ''}${t[1] ? '' : ' pn'}${/答案/.test(t[1]) ? ' key' : ''}"><b>${esc(t[0])}</b><i>${esc(t[1])}</i></span>`).join('')}</div>`).join('')}</div>`;
+  if (q.grammar) h += `<div class="part"><h3>文法分析</h3><ul class="gr">${q.grammar.map(g =>
+    `<li><span class="rk r-${g[0]}">${esc(g[1])}</span><span>${esc(g[2])}</span></li>`).join('')}</ul></div>`;
+  if (q.clues) h += `<div class="part"><h3>題目裡的線索</h3><ul class="clues">${q.clues.map(c =>
+    `<li><b>${esc(c[0])}</b><span>${inline(c[1] || '')}</span>${c[2] ? `<em>${inline(c[2])}</em>` : ''}</li>`).join('')}</ul></div>`;
+  if (q.steps) h += `<div class="part"><h3>解題步驟</h3><ol class="steps">${q.steps.map((st, i) =>
+    `<li><span class="sn">${String(i + 1).padStart(2, '0')}</span><div><b>${esc(st[0])}</b><p>${inline(st[1] || '')}</p></div></li>`).join('')}</ol></div>`;
+  if (q.chain) h += `<div class="part"><h3>推理路線</h3><div class="chain">${q.chain.map(c => `<span>${inline(c)}</span>`).join('<i aria-hidden="true">→</i>')}</div></div>`;
+  return h;
+}
+function simHTML(q) {
+  let h = '';
+  if (q.try) h += `<p class="sublabel">再練一題（亞斯大自編）</p><div class="try">${q.try.map(t => `<p>${inline(t)}</p>`).join('')}<details><summary>看答案</summary>${(q.tryans || []).map(t => `<p>${inline(t)}</p>`).join('')}</details></div>`;
+  if (q.sim) h += `<p class="sublabel" style="margin-top:18px">歷屆會考同一個知識點的題目</p><ul class="simlist">${q.sim.map(o =>
+    `<li><a href="#y${o.y}-${o.key}-${o.id}"><span>${o.y} 年 ${esc(o.name)} ${o.nc ? '非選 ' : ''}第 ${o.n} 題</span><small>${esc(o.kp)}</small></a></li>`).join('')}</ul>`;
+  return h;
+}
+function para(text, ans) {
+  let html = inline(text);
+  html = html.replace(/^\(([A-D])\)(?:\(([A-D])\))?\s*/, (m, a, b) =>
+    [a, b].filter(Boolean).map(x => `<span class="opt${x === ans ? ' ok' : ''}">${x}</span>`).join(''));
+  return `<p>${html}</p>`;
+}
+function typeset(el) {
+  if (window.renderMathInElement) {
+    renderMathInElement(el, { delimiters: [{ left: '$', right: '$', display: false }], throwOnError: false });
+  }
+}
+async function renderHome(key) {
+  state.queue = null; state.view = null;
+  const y = yearOf();
+  state.sub = key || state.sub || y.subjects[0].key;
+  $('years').innerHTML = state.manifest.years.map(o =>
+    `<a class="chip" aria-current="${o.year === y.year}" href="#y${o.year}-${state.sub}">${o.year} 年</a>`).join('');
+  const p = state.manifest.pending;
+  $('pendingNote').textContent = p.length ? `${p.join('、')} 年還缺題本，補齊後上架。` : '';
+  $('subjects').innerHTML = y.subjects.map(s =>
+    `<a class="chip" href="#y${y.year}-${s.key}" aria-current="${s.key === state.sub}">${s.name}<small>${s.done}/${s.total}</small></a>`).join('');
+  const data = await loadSubject(state.sub);
+  const mv = mineView(), dOf = q => ({ '易': 1, '中': 2, '難': 3 })[(q.kp || {}).diff] || 2;
+  const mustSub = ['math', 'english', 'science'].includes(state.sub), DL = ['', '★ C 級基本題' + (mustSub ? '（穩 B 必會）' : ''), '★★ B 級中等題', '★★★ A 級進階題'];
+  const cnt = [0, 0, 0, 0]; data.questions.forEach(q => { if (!q.nc) cnt[dOf(q)]++; });
+  $('dChips').innerHTML = `<button type="button" class="chip" data-d="0" aria-current="${!state.dflt}">全部</button>` +
+    [1, 2, 3].map(d => `<button type="button" class="chip" data-d="${d}" aria-current="${state.dflt === d}">${DL[d]}<small>${cnt[d]}</small></button>`).join('');
+  $('grid').innerHTML = data.questions.map(q => {
+    const id = pid(data.year, state.sub, q.id), r = prog.q[id] || {}, m = mastery(r.n || 0), redo = redoOf(id, mv);
+    const dim = state.dflt && (q.nc || dOf(q) !== state.dflt);
+    const said = (q.quick ? '，已有解析' : '') + (q.nc ? '' : '，' + DL[dOf(q)]) + (m ? '，' + ['', '練過', '熟練', '精通'][m] : '') + (redo ? '，等你訂正' : '');
+    return `<a class="cell${q.quick ? ' has' : ''}${q.nc ? ' nc' : ''}${m ? ' m' + m : ''}${redo ? ' redo' : ''}${dim ? ' dim' : ''}" href="${hashOf(state.sub, q)}" aria-label="${data.name}科${qLabel(q)}${said}">${q.nc ? '非' + q.n : q.n}</a>`;
+  }).join('');
+  if (state.dflt) {
+    const here = data.questions.filter(q => !q.nc && dOf(q) === state.dflt).map(q => ({ y: data.year, key: state.sub, id: q.id }));
+    const five = allItems().filter(it => it.key === state.sub && it.d === state.dflt);
+    wkPlan = { dHere: here, dFive: five };
+    $('dGo').innerHTML = `<button type="button" class="btn" data-dplan="dHere">連續練這 ${here.length} 題</button><button type="button" class="btn ghost" data-dplan="dFive">五年的${DL[state.dflt].replace(/（.*$/, '').replace(/^★+ /, ' ')}一起練（${five.length} 題）</button>`;
+  } else $('dGo').innerHTML = '';
+  state.dLabel = DL;
+  drawLevel();
+  $('subjectNote').textContent = '';
+  show('home');
+}
+async function renderQuestion(key, qid) {
+  const data = await loadSubject(key);
+  const i = data.questions.findIndex(q => q.id === qid);
+  if (i < 0) return renderHome(key);
+  state.sub = key;
+  const q = data.questions[i];
+  const qi = state.queue ? state.queue.items.findIndex(o => o.y === data.year && o.key === key && o.id === qid) : -1;
+  if (qi < 0) state.queue = null;
+  $('qQueue').hidden = qi < 0;
+  if (qi >= 0) $('qQueue').innerHTML = `<span>${esc(state.queue.title)}</span><b>${qi + 1} / ${state.queue.items.length}</b>`;
+  $('qBack').href = qi >= 0 ? '#weak' : hashOf(key);
+  $('qBack').textContent = qi >= 0 ? '結束，回弱點與錯題' : `回 ${data.year} 年${data.name}科題號列表`;
+  $('qEyebrow').textContent = `${data.year} 年國中教育會考`;
+  $('qTitle').textContent = `${data.name}科　${qLabel(q)}`;
+  const star = q.kp && !q.nc ? ({ '易': '★ C 級基本題', '中': '★★ B 級中等題', '難': '★★★ A 級進階題' })[q.kp.diff] : '';
+  const kp = q.kp ? [star, `${state.manifest.subs[q.kp.sub] || ''}${q.kp.book ? ' 第 ' + q.kp.book + ' 冊' : ''}`, topicName(q.kp.topic), q.kp.kp] : [];
+  $('qTags').innerHTML = [...new Set([...kp, ...(q.tags || [])])].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('');
+  const fig = (im, alt) => `<button type="button" class="paper" data-zoom="${im.join('|')}" data-alt="${alt}">${cropHTML(im, alt)}</button>`;
+  let paper = '';
+  if (q.g) {
+    paper += `<p class="glabel">題組選文（第 ${q.g.r[0]}～${q.g.r[1]} 題共用）</p>` + fig(q.g.im, `第 ${q.g.r[0]} 到 ${q.g.r[1]} 題的題組選文`);
+    paper += `<p class="glabel">${qLabel(q)}</p>`;
+  }
+  paper += fig(q.im, `${data.year} 年會考${data.name}科${qLabel(q)}題目`);
+  $('qPaper').innerHTML = paper;
+  $('secAnswer').hidden = !!q.nc;
+  $('qSeal').textContent = q.ans || '';
+  // 作答區：選擇題先選 A～D，選完才打開正解和詳解
+  cur = { id: pid(data.year, key, q.id), ans: /^[A-D]+$/.test(q.ans || '') ? q.ans : '', locked: false };
+  $('qReveal').hidden = true; $('qSkip').hidden = false;
+  $('qVerdict').innerHTML = '';
+  $('qTryHint').textContent = cur.ans ? '選完才看得到詳解' : '先自己寫，寫完再對';
+  $('qSkip').textContent = cur.ans ? '不作答，直接看詳解' : '還沒寫，先看詳解';
+  $('qChoices').innerHTML = cur.ans
+    ? ['A', 'B', 'C', 'D'].map(c => `<button type="button" class="choice" data-c="${c}" aria-label="選 ${c}">${c}</button>`).join('')
+    : `<button type="button" class="btn" data-done="1" style="grid-column:1/-1">我寫完了，看詳解</button>`;
+  startDwell(cur.id);
+  if (q.quick) {
+    $('qQuick').innerHTML = q.quick.map(t => para(t, q.ans)).join('') +
+      (q.memo ? `<div class="memo"><b>記這一句</b>${esc(q.memo)}</div>` : '');
+    $('qDetail').innerHTML = vizHTML(q) + q.detail.map(d =>
+      `<div class="part"><h3>${esc(d.h)}</h3>${d.p.map(t => para(t, q.ans)).join('')}</div>`).join('');
+  } else {
+    $('qQuick').innerHTML = '<p class="empty">這一題的解析還在寫，先看題目和答案。</p>';
+    $('qDetail').innerHTML = '<p class="empty">寫好之後會直接出現在這裡。</p>';
+  }
+  const sim = simHTML(q);
+  $('secSim').hidden = !sim;
+  $('qSim').innerHTML = sim;
+  typeset($('qQuick')); typeset($('qDetail')); typeset($('qSim'));
+  const prev = data.questions[i - 1], next = data.questions[i + 1];
+  const setNav = (el, t, label) => {
+    el.href = t ? hashOf(key, t) : hashOf(key);
+    el.setAttribute('aria-disabled', t ? 'false' : 'true');
+    el.textContent = label;
+  };
+  if (qi >= 0) {
+    const its = state.queue.items, hq = o => `#y${o.y}-${o.key}-${o.id}`;
+    $('qPrev').href = qi > 0 ? hq(its[qi - 1]) : '#weak';
+    $('qPrev').setAttribute('aria-disabled', 'false');
+    $('qPrev').textContent = qi > 0 ? '上一題' : '回列表';
+    $('qNext').href = qi + 1 < its.length ? hq(its[qi + 1]) : '#weak';
+    $('qNext').setAttribute('aria-disabled', 'false');
+    $('qNext').textContent = qi + 1 < its.length ? '下一題' : '做完了，看結果';
+  } else {
+    setNav($('qPrev'), prev, '上一題');
+    setNav($('qNext'), next, '下一題');
+  }
+  show('question');
+  window.scrollTo(0, 0);
+}
+async function route() {
+  if (!state.manifest) { if (AstApi.mode === 'local') show('gate'); else { show('login'); setupLogin(); } return; }
+  if (!state.user) { show('login'); setupLogin(); return; }
+  const h = location.hash, teacher = state.user.role !== 'student';
+  const ms = h.match(/^#staff(?:-(scan|teachers|student))?(?:-(s\d+))?$/), mx = h.match(/^#exam(?:-(\d+))?$/);
+  if (ms || mx || h === '#weak') {
+    if (h === '#weak' && !teacher) { state.view = null; renderWeak(); window.scrollTo(0, 0); return; }
+    if (!teacher) { location.hash = ''; return; }
+    if (h === '#weak') { location.hash = '#staff'; return; }
+    if (mx && mx[1]) { await renderGrade(+mx[1]); window.scrollTo(0, 0); return; }
+    await renderStaff(mx ? 'scan' : (ms[1] || 'students'), ms && ms[2]);
+    window.scrollTo(0, 0);
+    return;
+  }
+  state.view = null;
+  const m = h.match(/^#y(\d+)-([a-z]+)(?:-([qn]\d+))?$/);
+  try {
+    if (m && yearObj(+m[1])) state.year = +m[1];
+    if (m && subMeta(m[2])) {
+      if (m[3]) await renderQuestion(m[2], m[3]); else await renderHome(m[2]);
+    } else {
+      await renderHome();
+    }
+  } catch (e) {
+    toast('資料讀不到，請檢查網路後重新整理。');
+  }
+}
+addEventListener('hashchange', route);
+$('home').addEventListener('click', e => {
+  const c = e.target.closest('[data-d]'), g = e.target.closest('[data-dplan]');
+  if (c) { state.dflt = +c.dataset.d || 0; const y = window.scrollY; renderHome(state.sub).then(() => window.scrollTo(0, y)); }
+  else if (g) startQueue(`${yearOf().subjects.find(x => x.key === state.sub).name}　${(state.dLabel[state.dflt] || '').replace(/（.*$/, '')}`, wkPlan[g.dataset.dplan] || []);
+});
+// ---------- 弱點檢測與錯題再考 ----------
+const NINE = ['chinese', 'english', 'math', 'physchem', 'bio', 'earth', 'geo', 'hist', 'civ'];
+function allItems() {
+  if (state.items) return state.items;
+  const out = [];
+  for (const y of state.manifest.years) for (const sj of y.subjects)
+    for (const r of ((state.manifest.qix || {})[y.year + '-' + sj.key] || []))
+      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: +r[0].slice(1), topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
+  return state.items = out;
+}
+function topicStats(v) {
+  const by = {};
+  for (const it of allItems()) {
+    const t = by[it.topic] || (by[it.topic] = { id: it.topic, total: 0, done: 0, ok: 0, redo: [], rest: [], all: [] });
+    t.total++; t.all.push(it);
+    if (doneOf(it.pid, v)) { t.done++; if (firstOkOf(it.pid, v)) t.ok++; } else t.rest.push(it);
+    if (redoOf(it.pid, v)) t.redo.push(it);
+  }
+  for (const t of Object.values(by)) {
+    const acc = t.done ? t.ok / t.done : 0;
+    t.acc = acc;
+    t.st = !t.done ? ['', '還沒作答'] : (t.done >= 2 && acc < 0.6) ? ['st-weak', '弱點'] : t.redo.length ? ['st-redo', '有錯題']
+      : (t.done >= 3 && acc >= 0.8) ? ['st-good', '穩定'] : ['', '再多做幾題'];
+  }
+  return by;
+}
+const qText = it => `${it.y} 年${it.name} 第 ${it.n} 題`;
+function startQueue(title, items) {
+  if (!items.length) return;
+  state.queue = { title, items: items.map(it => ({ y: it.y, key: it.key, id: it.id })) };
+  location.hash = `#y${items[0].y}-${items[0].key}-${items[0].id}`;
+}
+let wkPlan = {};
+const topicLabel = id => { const t = state.manifest.topics[id]; return t ? t[0] : id; };
+function renderWeak() {
+  state.queue = null;
+  const sv = state.view, ro = !!(sv && sv.readonly);          // 老師看某位學生時，換成那位學生的資料，而且只能看
+  const v = sv ? { q: sv.q, ix: sv.ix } : mineView(), tests = sv ? sv.tests : myTests;
+  const by = topicStats(v), T = state.manifest.topics, S = state.manifest.subs;
+  const done = allItems().filter(it => doneOf(it.pid, v)), nOk = done.filter(it => firstOkOf(it.pid, v)).length;
+  const redoAll = allItems().filter(it => redoOf(it.pid, v));
+  $('wkTitle').textContent = ro ? `${sv.student.name}　弱點與錯題` : '我的弱點與錯題';
+  $('wkBack').hidden = !ro;
+  if (ro) {
+    const st = sv.student, rk = rankOf(levelOf(sv.xp || 0));
+    $('wkStudent').innerHTML = `<p class="wk-lead">${esc(st.campus || '')} ${esc(st.cls || '')}　登入密碼 <b>${esc(st.pin)}</b>　<span class="rank" style="--rc:${rk.color}"><i></i>${rk.name}</span>　${sv.xp || 0} 經驗${st.active ? '' : '　（已停用）'}</p>`;
+  }
+  $('wkStudent').hidden = !ro;
+  $('wkLead').innerHTML = done.length
+    ? `作答過 <b>${done.length}</b> 題，第一次就答對 <b>${nOk}</b> 題，錯題本裡還有 <b>${redoAll.length}</b> 題。`
+    : (ro ? '這位學生還沒有作答紀錄，也還沒登錄過弱點檢測。' : '到題目頁先作答再看詳解，這裡就會開始記你每個知識點的狀況。');
+  $('wkTests').innerHTML = tests.length
+    ? `<ul class="tlist">${tests.slice().sort((a, b) => b.k - a.k).map(t => `<li><span>${esc(t.title)}</span><b>${t.right} / ${t.total}</b><small>${esc(t.day || '')}${t.by ? '　' + esc(t.by) + ' 登錄' : ''}</small>${ro ? `<button type="button" class="mini" data-deltest="${t.k}">刪除</button>` : ''}</li>`).join('')}</ul><p class="hint">下面的統計把弱點檢測卷和線上作答算在一起。</p>`
+    : `<p class="wk-empty" style="margin-bottom:18px">${ro ? '還沒登錄過弱點檢測卷。到「弱點檢測卷」掃描答案卡，選這位學生就會記進來。' : '補習班把你的檢測卷答案卡掃描上傳之後，結果會出現在這裡。目前下面只有你在題目頁線上作答的紀錄。'}</p>`;
+  wkPlan = {};
+  const planBtn = (key, label) => ro ? '' : `<button type="button" class="mini" data-plan="${key}">${label}</button>`;
+  // 錯題再考：照九科、知識點分
+  if (!redoAll.length) {
+    $('wkRedo').innerHTML = `<p class="wk-empty">${done.length ? '錯題本是空的。' : '還沒有錯題。'}答錯的題會自動收進來，回來再考一次，答對才移走。</p>`;
+  } else {
+    wkPlan.all = redoAll;
+    let h = ro ? '' : `<div class="wk-go"><button type="button" class="btn" data-plan="all">全部再考（${redoAll.length} 題）</button><span>一題一題重考，考完回到這一頁。</span></div>`;
+    for (const sk of NINE) {
+      const ts = Object.values(by).filter(t => T[t.id] && T[t.id][1] === sk && t.redo.length);
+      if (!ts.length) continue;
+      h += `<h3 class="wk-sub">${esc(S[sk])}</h3>`;
+      for (const t of ts) {
+        wkPlan['r:' + t.id] = t.redo;
+        h += `<div class="rgroup"><div class="rhead"><span><b>${esc(topicLabel(t.id))}</b><small>${t.redo.length} 題</small></span>${planBtn('r:' + t.id, '再考')}</div>`
+          + `<div class="rlinks">${t.redo.map(it => `<a href="#y${it.y}-${it.key}-${it.id}">${qText(it)}</a>`).join('')}</div></div>`;
+      }
+    }
+    $('wkRedo').innerHTML = h;
+  }
+  // 弱點檢測：九科 → 冊 → 知識點
+  const subsWith = NINE.filter(sk => Object.values(by).some(t => T[t.id] && T[t.id][1] === sk));
+  const weakCount = sk => Object.values(by).filter(t => T[t.id] && T[t.id][1] === sk && t.st[0] === 'st-weak').length;
+  if (!state.wsub || !subsWith.includes(state.wsub))
+    state.wsub = subsWith.slice().sort((a, b) => weakCount(b) - weakCount(a))[0] || subsWith[0];
+  $('wkSubs').innerHTML = subsWith.map(sk => { const w = weakCount(sk);
+    return `<button type="button" class="chip" data-wsub="${sk}" aria-current="${sk === state.wsub}">${esc(S[sk])}${w ? `<small>${w} 個弱點</small>` : ''}</button>`; }).join('');
+  const mine = Object.values(by).filter(t => T[t.id] && T[t.id][1] === state.wsub);
+  const books = [...new Set(mine.map(t => T[t.id][2]))].sort((a, b) => (a || 99) - (b || 99));
+  let h = '';
+  for (const bk of books) {
+    h += `<p class="wk-book">${bk ? '第 ' + bk + ' 冊' : '不分冊的能力'}</p><div>`;
+    for (const t of mine.filter(t => T[t.id][2] === bk).sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))) {
+      const plan = t.redo.concat(t.rest.filter(it => !t.redo.includes(it))).slice(0, 10);
+      wkPlan['t:' + t.id] = plan.length ? plan : t.all.slice(0, 10);
+      h += `<div class="trow ${t.st[0]}"><div class="tname">${esc(topicLabel(t.id))}<small>歷屆 ${t.total} 題${t.redo.length ? '，錯題 ' + t.redo.length + ' 題' : ''}</small></div>`
+        + `<div class="tbar" aria-hidden="true"><i style="width:${Math.round(t.acc * 100)}%"></i></div>`
+        + `<div class="tnum">${t.done ? t.ok + ' / ' + t.done : '0'}</div><span class="st">${t.st[1]}</span>`
+        + (ro ? '<span></span>' : planBtn('t:' + t.id, plan.length ? '練這個' : '再複習')) + '</div>';
+    }
+    h += '</div>';
+  }
+  $('wkTopics').innerHTML = h || '<p class="wk-empty">這一科的題目還沒分類完。</p>';
+  show('weak');
+}
+$('weak').addEventListener('click', e => {
+  const s = e.target.closest('[data-wsub]');
+  if (s) { state.wsub = s.dataset.wsub; const y = window.scrollY; renderWeak(); window.scrollTo(0, y); return; }
+  const d = e.target.closest('[data-deltest]');
+  if (d) { if (d.dataset.sure) Staff.removeTest(+d.dataset.deltest); else { d.dataset.sure = '1'; d.textContent = '確定刪除'; d.classList.add('danger'); } return; }
+  const b = e.target.closest('[data-plan]');
+  if (!b) return;
+  const k = b.dataset.plan, items = wkPlan[k] || [];
+  startQueue(k === 'all' ? '錯題再考' : (k[0] === 'r' ? '錯題再考：' : '知識點練習：') + topicLabel(k.slice(2)), items);
+});
+
+let cur = null;
+function reveal() {
+  $('qReveal').hidden = false; $('qSkip').hidden = true;
+}
+$('qChoices').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || !cur || cur.locked) return;
+  cur.locked = true;
+  const rec = recOf(cur.id);
+  if (b.dataset.done) { if (!rec.a) rec.a = '-'; saveProg(); b.disabled = true; reveal(); return; }
+  const c = b.dataset.c, ok = cur.ans.includes(c);
+  for (const x of $('qChoices').children) {
+    x.disabled = true;
+    if (cur.ans.includes(x.dataset.c)) x.classList.add('right');
+    if (x === b) { x.setAttribute('aria-pressed', 'true'); if (!ok) x.classList.add('wrong'); }
+  }
+  const shown = cur.ans.split('').map(x => `(${x})`).join('或');
+  const paper = myIx[cur.id], owe = !!paper && paper.wrongK > (rec.pk || 0);      // 紙本檢測答錯、還沒在線上訂正
+  let gain = 0, msg = ok ? '<b>答對了。</b>' : `這次選 (${c})，正解是 <b>${shown}</b>。看完詳解，下次回來再選一次。`;
+  const first = !rec.a;
+  if (first) { rec.a = c; rec.ok = ok ? 1 : 0; gain = ok ? 20 : 5; }
+  if (ok && ((!first && rec.ok === 0 && !rec.fix) || owe)) {
+    if (!first && rec.ok === 0) rec.fix = 1;
+    if (owe) rec.pk = paper.wrongK;
+    gain = 15; msg = '<b>訂正成功。</b>';
+  }
+  saveProg();
+  $('qVerdict').innerHTML = msg + (gain && state.user.role === 'student' ? `<span class="gain">+${gain} 經驗</span>` : '');
+  award(gain);
+  reveal();
+});
+$('qSkip').addEventListener('click', () => {
+  if (!cur) return;
+  const rec = recOf(cur.id);
+  if (!rec.a) { rec.a = '-'; saveProg(); }
+  cur.locked = true;
+  for (const x of $('qChoices').children) x.disabled = true;
+  reveal();
+});
+
+// ---------- 登入 ----------
+let liMode = 'student';
+function drawLogin() {
+  const setup = liMode === 'teacher' && state.needSetup, stu = liMode === 'student';
+  $('tabStu').setAttribute('aria-current', String(stu)); $('tabTea').setAttribute('aria-current', String(!stu));
+  const pw = $('liPin');
+  pw.value = '';
+  if (stu) { pw.maxLength = 4; pw.inputMode = 'numeric'; pw.placeholder = '4 位數密碼'; }
+  else { pw.removeAttribute('maxlength'); pw.inputMode = 'text'; pw.placeholder = setup ? '設定密碼，至少 6 碼' : '密碼'; }
+  $('liCode').hidden = !(setup && AstApi.mode === 'remote');
+  $('liGo').textContent = setup ? '建立主任帳號' : '登入';
+  $('loginLead').textContent = stu ? '用老師給你的姓名和 4 位數密碼登入。'
+    : setup ? '第一次使用，先建立主任帳號。之後的老師帳號和學生名單都從後台新增。' : '老師請用主任幫你建立的姓名和密碼登入。';
+  $('loginNote').textContent = AstApi.mode === 'local' ? '預覽版：帳號和紀錄都存在這台裝置上，換一台裝置要重新建立。' : '忘記密碼請找班上老師。';
+  $('loginMsg').textContent = '';
+}
+async function setupLogin() {
+  const p = await AstApi.call('ping');
+  state.needSetup = !!p.ok && p.hasTeacher === false;
+  drawLogin();
+}
+$('tabStu').addEventListener('click', () => { liMode = 'student'; drawLogin(); });
+$('tabTea').addEventListener('click', () => { liMode = 'teacher'; drawLogin(); });
+function applyLogin(r) {
+  const role = r.user.role || 'student';
+  state.user = Object.assign({}, r.user, { role });
+  prog = role === 'student' ? { xp: (r.progress && r.progress.xp) || 0, q: (r.progress && r.progress.q) || {} } : { xp: 0, q: {} };
+  myTests = role === 'student' ? (r.tests || []) : []; myIx = testIndex(myTests);
+  state.view = null; state.queue = null; syncDirty = false;
+  document.body.dataset.role = role === 'student' ? 'student' : 'teacher';
+  drawLevel();
+}
+async function afterAuth(r) {
+  if (!state.manifest && !(await unlock(r.pass || '', true))) { $('loginMsg').textContent = '登入成功，但題庫打不開，請聯絡老師。'; return false; }
+  applyLogin(r);
+  return true;
+}
+function doLogout() {
+  flushProg(true);
+  AstApi.logout();
+  state.user = null; state.view = null; state.queue = null;
+  prog = { xp: 0, q: {} }; myTests = []; myIx = {};
+  delete document.body.dataset.role;
+  if (window.Staff) { Staff.loaded = false; Staff.students = []; Staff.added = []; }
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  show('login'); setupLogin();
+}
+$('navOut').addEventListener('click', doLogout);
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('liName').value, pw = $('liPin').value;
+  if (!name.trim() || !pw) { $('loginMsg').textContent = '姓名和密碼都要填。'; return; }
+  $('loginMsg').textContent = '登入中…';
+  const r = liMode === 'student' ? await AstApi.call('login', { role: 'student', name, pin: pw })
+    : state.needSetup ? await AstApi.call('setup', { name, password: pw, setupCode: $('liCode').value })
+    : await AstApi.call('login', { role: 'teacher', name, password: pw });
+  if (!r.ok) { $('loginMsg').textContent = liMode === 'teacher' && state.needSetup && r.error === 'forbidden' ? '啟用碼不對，請到試算表的「設定」分頁確認。' : AstApi.message(r); return; }
+  $('liPin').value = ''; $('loginMsg').textContent = '';
+  if (await afterAuth(r)) { if (state.user.role !== 'student') location.hash = '#staff'; route(); }
+});
+
+// ---------- 弱點檢測卷：掃描答案卡（老師後台用） ----------
+let CARD = null, gPaper = null, gSeq = 0;
+const gLog = [];   // 已對過的卡：{code, answers, flags, cls, name}
+async function loadCard() { if (!CARD) CARD = await (await fetch('data/card.json')).json(); return CARD; }
+const paperBy = code => state.manifest.papers.find(p => p.code === code);
+async function renderGrade(code) {
+  gPaper = paperBy(code);
+  if (!gPaper) { location.hash = '#staff-scan'; return; }
+  state.view = null;
+  $('gTitle').textContent = gPaper.title;
+  $('gInfo').textContent = `共 ${gPaper.items.length} 題。上傳後會自動讀出答案，讀錯的地方可以直接改，再選這張卡是哪位學生的。`;
+  $('gMsg').textContent = '';
+  $('gResults').innerHTML = '';
+  show('grade');
+  await Staff.ensureStudents();
+  gLog.filter(r => r.code === code).forEach(r => addResult(gPaper, r, null, ''));
+}
+// 選這張答案卡是哪位學生的，記到他的帳號
+function drawPick(box, paper, r) {
+  const el = box.querySelector('[data-pick]');
+  if (r.saved) { el.innerHTML = `<p class="hint">已記到 <b>${esc(r.saved)}</b> 的帳號，他登入後在「我的弱點」看得到，答錯的題也進了錯題本。</p>`; return; }
+  const list = (Staff.students || []).filter(s => s.active);
+  if (!list.length) { el.innerHTML = '<p class="hint">還沒有學生名單。先到老師後台的「學生名單」新增學生，再回來登錄這張卡。</p>'; return; }
+  const f = r.pick || (r.pick = { campus: '', cls: '', id: '' });
+  const campuses = [...new Set(list.map(s => s.campus).filter(Boolean))];
+  const l1 = list.filter(s => !f.campus || s.campus === f.campus), classes = [...new Set(l1.map(s => s.cls).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+  const l2 = l1.filter(s => !f.cls || s.cls === f.cls).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+  const opt = (v, t, c) => `<option value="${esc(v)}"${v === c ? ' selected' : ''}>${esc(t)}</option>`;
+  el.innerHTML = `<div class="pickrow"><select data-f="campus" aria-label="分校">${opt('', '全部分校', f.campus)}${campuses.map(c => opt(c, c, f.campus)).join('')}</select>
+    <select data-f="cls" aria-label="班級">${opt('', '全部班級', f.cls)}${classes.map(c => opt(c, c, f.cls)).join('')}</select>
+    <select data-f="id" aria-label="學生">${opt('', '選學生', f.id)}${l2.map(s => opt(s.id, s.name + (s.cls ? '（' + s.cls + '）' : ''), f.id)).join('')}</select>
+    <button type="button" class="btn" data-save>記到這位學生</button></div><p class="hint" data-savemsg role="status"></p>`;
+  el.querySelectorAll('select').forEach(sel => sel.addEventListener('change', () => { f[sel.dataset.f] = sel.value; if (sel.dataset.f !== 'id') f.id = ''; drawPick(box, paper, r); }));
+  el.querySelector('[data-save]').addEventListener('click', async () => {
+    const msg = el.querySelector('[data-savemsg]');
+    if (!f.id) { msg.textContent = '先選這張卡是哪一位學生的。'; return; }
+    msg.textContent = '登錄中…';
+    const res = await Staff.saveTest(f.id, paper, r.answers);
+    if (!res.ok) { msg.textContent = AstApi.message(res); return; }
+    r.saved = res.name; drawPick(box, paper, r);
+  });
+}
+function analyse(paper, answers) {
+  const rows = {};
+  let right = 0;
+  paper.items.forEach((it, i) => {
+    const ok = answers[i] === it.ans, k = it.topic || '未分類';
+    if (ok) right++;
+    rows[k] = rows[k] || { topic: k, book: it.book, tot: 0, ok: 0, miss: [] };
+    rows[k].tot++;
+    if (ok) rows[k].ok++; else rows[k].miss.push(it.n);
+  });
+  return { right, rows: Object.values(rows).sort((a, b) => (a.book || 9) - (b.book || 9) || a.topic.localeCompare(b.topic)) };
+}
+function drawResult(box, paper, r) {
+  const a = analyse(paper, r.answers);
+  const cells = paper.items.map((it, i) => {
+    const v = r.answers[i] || '';
+    return `<label class="ans ${v === it.ans ? 'ok' : 'no'}${r.flags[i] ? ' flag' : ''}" title="${esc(r.flags[i] || '')}">${it.n}<select id="a${r.seq}-${i}" data-i="${i}" aria-label="第 ${it.n} 題的答案">${
+      ['', 'A', 'B', 'C', 'D'].map(o => `<option value="${o}"${o === v ? ' selected' : ''}>${o || '空'}</option>`).join('')}</select></label>`;
+  }).join('');
+  const rows = a.rows.map(x => `<tr class="${x.ok < x.tot ? 'weak' : ''}"><td>${x.book ? '第 ' + x.book + ' 冊' : '不分冊'}</td><td>${esc(topicName(x.topic) || x.topic)}</td><td>${x.ok}/${x.tot}</td><td>${x.miss.length ? '第 ' + x.miss.join('、') + ' 題' : ''}</td></tr>`).join('');
+  const nflag = r.flags.filter(Boolean).length;
+  box.querySelector('.body').innerHTML = `<div class="score"><b>${a.right}</b><span>/ ${paper.items.length} 題答對</span></div>
+    ${nflag ? `<p class="hint">虛線框的 ${nflag} 題讀得不確定（空白、塗太淡或塗了兩格），請對照卡片確認。</p>` : ''}
+    <div class="ansgrid">${cells}</div>
+    <div class="kpwrap"><table class="kp"><thead><tr><th>冊別</th><th>知識點</th><th>答對</th><th>要訂正</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div data-pick style="margin-top:18px"></div>`;
+  drawPick(box, paper, r);
+  box.querySelectorAll('.ansgrid select').forEach(s => s.addEventListener('change', () => {
+    r.answers[+s.dataset.i] = s.value; r.flags[+s.dataset.i] = ''; drawResult(box, paper, r);
+  }));
+}
+function addResult(paper, r, nameURL, warn) {
+  if (!r.seq) r.seq = ++gSeq;
+  const box = document.createElement('div');
+  box.className = 'res';
+  box.innerHTML = `<div class="who">${nameURL ? `<img alt="卡片上手寫的班級、姓名" src="${nameURL}">` : ''}</div>
+    ${warn ? `<p class="hint">${warn}</p>` : ''}<div class="body"></div>`;
+  $('gResults').prepend(box);
+  drawResult(box, paper, r);
+}
+async function gradeImage(img, label) {
+  const res = OMR.read(img, await loadCard());
+  if (!res.ok) { $('gMsg').textContent = `${label}：${res.reason}`; return; }
+  let paper = gPaper, warn = '';
+  if (!res.codeOk) warn = '卷號讀不清楚，先用目前這一份的答案來對。';
+  else if (res.code !== gPaper.code && paperBy(res.code)) { paper = paperBy(res.code); warn = `這張卡是「${esc(paper.title)}」，已改用那一份的答案來對。`; }
+  else if (res.code !== gPaper.code) warn = `這張卡的卷號是 ${res.code}，和目前這一份不同，請確認有沒有拿錯卡。`;
+  const r = { code: paper.code, answers: res.answers.slice(0, paper.items.length), flags: res.flags.slice(0, paper.items.length), cls: '', name: '' };
+  gLog.push(r);
+  addResult(paper, r, res.nameCanvas.toDataURL('image/png'), warn);
+}
+$('gFile').addEventListener('change', async e => {
+  $('gMsg').textContent = '';
+  for (const f of e.target.files) {
+    try { await gradeImage(await createImageBitmap(f), f.name); }
+    catch (err) { $('gMsg').textContent = `${f.name} 讀不了，請改用 JPG 或 PNG。`; }
+  }
+  e.target.value = '';
+});
+$('gDemo').addEventListener('click', async () => {
+  const im = new Image();
+  im.src = 'demo/card-demo.jpg';
+  try { await im.decode(); await gradeImage(im, '示範照片'); }
+  catch (e) { $('gMsg').textContent = '示範照片載入失敗。'; }
+});
+
+// ---------- 放大 ----------
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-zoom]');
+  if (b) {
+    const z = b.dataset.zoom.split('|'), im = [z[0], +z[1], +z[2], +z[3], +z[4]];
+    $('zoomBox').innerHTML = cropHTML(im, b.dataset.alt || '').replace(/width:[\d.]+%;aspect/, 'width:100%;aspect');
+    $('zoom').hidden = false; $('zoom').scrollTo(0, 0); $('zoomClose').focus(); return;
+  }
+  if (e.target.id === 'zoomClose' || e.target.id === 'zoom') $('zoom').hidden = true;
+});
+addEventListener('keydown', e => { if (e.key === 'Escape') $('zoom').hidden = true; });
+
+// ---------- 開場：記得上次的密碼就直接進去 ----------
+async function resume() {
+  if (AstApi.token) {
+    const r = await AstApi.call('me');
+    if (r.ok && await afterAuth(r)) { route(); return; }
+    AstApi.logout();
+  }
+  show('login'); setupLogin();
+}
+async function start(d) {
+  if (d && Array.isArray(d.log)) d.log.forEach(r => gLog.push(r));
+  if (AstApi.mode === 'local') {
+    let saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) {}
+    if (!(saved && await unlock(saved, true))) { show('gate'); return; }
+  }
+  await resume();
+}
+const hot = window.claude && window.claude.hot;
+if (hot) hot.snapshot(() => ({ log: gLog.map(r => ({ code: r.code, answers: r.answers, flags: r.flags, cls: r.cls, name: r.name })) }));
+if (hot && hot.ready) hot.ready(start); else start({});
+</script>
+</body>
+</html>
