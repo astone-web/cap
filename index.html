@@ -1106,7 +1106,7 @@ async function renderHome(key) {
     ? `<a class="chip" href="#y${y.year}-${s.key}" aria-current="${s.key === state.sub}">${s.name}<small>${s.done}/${s.total}</small></a>`
     : `<span class="chip lock" aria-disabled="true" title="這一科沒有開放">${s.name}<small>未開放</small></span>`).join('');
   if (isMock) {
-    if (!state.msub || MSUB.find(m => m[0] === state.msub)[1] !== state.sub) { state.msub = MSUB.find(m => m[1] === state.sub)[0]; state.mbook = 0; }
+    if (!state.msub || MSUB.find(m => m[0] === state.msub)[1] !== state.sub) { state.msub = MSUB.find(m => m[1] === state.sub)[0]; state.mbook = 0; state.mmix = 0; }
     const mine = allItems().filter(it => it.y === y.year), cntS = sk => mine.filter(it => skOf(it.topic) === sk).length;
     $('subjects').innerHTML = MSUB.filter(m => y.subjects.some(s => s.key === m[1])).map(m => openSub(m[1])
       ? `<a class="chip" href="#y${y.year}-${m[1]}" data-msub="${m[0]}" aria-current="${m[0] === state.msub}">${m[2]}<small>${cntS(m[0])} 題</small></a>`
@@ -1120,10 +1120,13 @@ async function renderHome(key) {
   const inSub = data.questions.filter(q => !isMock || (q.kp && q.kp.sub === state.msub));
   const books = isMock ? [...new Set(inSub.map(q => q.bk))].sort() : [];
   if (isMock && state.mbook && !books.includes(state.mbook)) state.mbook = 0;
-  const pool = inSub.filter(q => !isMock || !state.mbook || q.bk === state.mbook);
+  const inBook = inSub.filter(q => !isMock || !state.mbook || q.bk === state.mbook), nMix = isMock ? inBook.filter(q => q.mix).length : 0;
+  if (!nMix) state.mmix = 0;
+  const pool = inBook.filter(q => !state.mmix || q.mix);
   $('bChips').hidden = !isMock;
   $('bChips').innerHTML = isMock ? `<button type="button" class="chip" data-b="0" aria-current="${!state.mbook}">全部冊別<small>${inSub.length}</small></button>` +
-    books.map(b => `<button type="button" class="chip" data-b="${b}" aria-current="${state.mbook === b}">第 ${b} 冊<small>${inSub.filter(q => q.bk === b).length}</small></button>`).join('') : '';
+    books.map(b => `<button type="button" class="chip" data-b="${b}" aria-current="${state.mbook === b}">第 ${b} 冊<small>${inSub.filter(q => q.bk === b).length}</small></button>`).join('') +
+    (nMix ? `<button type="button" class="chip" data-mx="1" aria-pressed="${!!state.mmix}" aria-current="${!!state.mmix}">多觀念綜合題<small>${nMix}</small></button>` : '') : '';
   const cnt = [0, 0, 0, 0]; pool.forEach(q => { if (!q.nc) cnt[dOf(q)]++; });
   $('dChips').innerHTML = `<button type="button" class="chip" data-d="0" aria-current="${!state.dflt}">全部</button>` +
     [1, 2, 3].map(d => `<button type="button" class="chip" data-d="${d}" aria-current="${state.dflt === d}">${DL[d]}<small>${cnt[d]}</small></button>`).join('');
@@ -1144,7 +1147,7 @@ async function renderHome(key) {
     const list = pool.filter(q => !state.dflt || dOf(q) === state.dflt).map(q => ({ y: data.year, key: state.sub, id: q.id }));
     const fresh = list.filter(o => !(prog.q[pid(o.y, o.key, o.id)] || {}).a);
     wkPlan = { dHere: list, dFive: fresh };
-    state.dTitle = `模考練功　${MSUB.find(m => m[0] === state.msub)[2]}${state.mbook ? ` 第 ${state.mbook} 冊` : ''}${state.dflt ? '　' + '★'.repeat(state.dflt) : ''}`;
+    state.dTitle = `模考練功　${MSUB.find(m => m[0] === state.msub)[2]}${state.mbook ? ` 第 ${state.mbook} 冊` : ''}${state.mmix ? '　綜合題' : ''}${state.dflt ? '　' + '★'.repeat(state.dflt) : ''}`;
     $('dGo').innerHTML = list.length ? `<button type="button" class="btn" data-dplan="dHere">連續練這 ${list.length} 題</button>` + (fresh.length && fresh.length < list.length ? `<button type="button" class="btn ghost" data-dplan="dFive">只練還沒寫過的 ${fresh.length} 題</button>` : '')
       : '<p class="note">這個組合目前還沒有題目，題庫會陸續增加。</p>';
   }
@@ -1169,7 +1172,7 @@ async function renderQuestion(key, qid) {
   $('qEyebrow').textContent = q.tx ? `${yName(data.year)}　亞斯大自編題` : `${data.year} 年國中教育會考`;
   $('qTitle').textContent = `${(q.bk && q.kp && state.manifest.subs[q.kp.sub]) || data.name}科　${qLabel(q)}`;
   const star = q.kp && !q.nc ? ({ '易': '★ C 級基本題', '中': '★★ B 級中等題', '難': '★★★ A 級進階題' })[q.kp.diff] : '';
-  const kp = q.kp ? [star, `${state.manifest.subs[q.kp.sub] || ''}${q.kp.book ? ' 第 ' + q.kp.book + ' 冊' : ''}`, topicName(q.kp.topic), q.kp.kp] : [];
+  const kp = q.kp ? [star, `${state.manifest.subs[q.kp.sub] || ''}${q.kp.book ? ' 第 ' + q.kp.book + ' 冊' : ''}`, topicName(q.kp.topic), q.kp.kp, q.mix ? '多觀念綜合題' : '', ...(q.mix || []).map(topicName)] : [];
   $('qTags').innerHTML = [...new Set([...kp, ...(q.tags || [])])].filter(Boolean).map(t => `<span class="tag">${esc(t)}</span>`).join('');
   const fig = (im, alt) => `<button type="button" class="paper" data-zoom="${im.join('|')}" data-alt="${alt}">${cropHTML(im, alt)}</button>`;
   let paper = '';
@@ -1264,8 +1267,9 @@ async function route() {
 }
 addEventListener('hashchange', route);
 $('home').addEventListener('click', e => {
-  const c = e.target.closest('[data-d]'), g = e.target.closest('[data-dplan]'), ms = e.target.closest('[data-msub]'), bb = e.target.closest('[data-b]');
-  if (ms) { e.preventDefault(); state.msub = ms.dataset.msub; state.mbook = 0; state.dflt = 0; const h = ms.getAttribute('href'); if (location.hash === h) renderHome(state.sub); else location.hash = h; return; }
+  const c = e.target.closest('[data-d]'), g = e.target.closest('[data-dplan]'), ms = e.target.closest('[data-msub]'), bb = e.target.closest('[data-b]'), mx = e.target.closest('[data-mx]');
+  if (mx) { state.mmix = state.mmix ? 0 : 1; const y0 = window.scrollY; renderHome(state.sub).then(() => window.scrollTo(0, y0)); return; }
+  if (ms) { e.preventDefault(); state.msub = ms.dataset.msub; state.mbook = 0; state.mmix = 0; state.dflt = 0; const h = ms.getAttribute('href'); if (location.hash === h) renderHome(state.sub); else location.hash = h; return; }
   if (bb) { state.mbook = +bb.dataset.b || 0; const y0 = window.scrollY; renderHome(state.sub).then(() => window.scrollTo(0, y0)); return; }
   if (c) { state.dflt = +c.dataset.d || 0; const y = window.scrollY; renderHome(state.sub).then(() => window.scrollTo(0, y)); }
   else if (g) startQueue(state.dTitle || `${yearOf().subjects.find(x => x.key === state.sub).name}　${(state.dLabel[state.dflt] || '').replace(/（.*$/, '')}`, wkPlan[g.dataset.dplan] || []);
@@ -1277,7 +1281,7 @@ function allItems() {
   const out = [];
   for (const y of state.manifest.years) if (canSee(y)) for (const sj of y.subjects) if (openSub(sj.key))
     for (const r of ((state.manifest.qix || {})[y.year + '-' + sj.key] || []))
-      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: r[4] ? +r[0].slice(1) % 100 : +r[0].slice(1), bk: r[4] || 0, topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
+      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: r[4] ? +r[0].slice(1) % 100 : +r[0].slice(1), bk: r[4] || 0, mix: r[5] || 0, topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
   return state.items = out;
 }
 function topicStats(v) {
