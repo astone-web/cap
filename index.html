@@ -956,10 +956,27 @@ const MSUB = [['chinese', 'chinese', '國文'], ['english', 'english', '英語']
 const skOf = topic => (state.manifest.topics[topic] || [])[1];
 const yName = y => { const o = yearObj(y); return o && o.mock ? o.name : `${y} 年`; };
 const subMeta = key => yearOf().subjects.find(s => s.key === key);
+// 模考練功的題目很多，資料切成小檔（一檔最多 50 題）。首頁的格子用目錄裡的索引（qix）畫，進到題目才抓那一題所在的小檔
+function mockStub(y, sj) {
+  const rows = (state.manifest.qix || {})[y.year + '-' + sj.key] || [];
+  return { year: y.year, key: sj.key, name: sj.name, chunked: 1, questions: rows.map(r => Object.assign({ id: r[0], n: +r[0].slice(2), bk: r[4], nc: false, quick: 1, ck: r[6] || 0,
+    kp: { sub: skOf(r[1]), book: r[4], topic: r[1], kp: '', diff: ['', '易', '中', '難'][r[3] || 2] } }, r[5] ? { mix: [] } : {})) };
+}
 async function loadSubject(key) {
-  const ck = yearOf().year + '-' + key;
-  if (!state.cache[ck]) state.cache[ck] = await unseal(await (await fetch(subMeta(key).file)).json());
+  const y = yearOf(), sj = subMeta(key), ck = y.year + '-' + key;
+  if (!state.cache[ck]) state.cache[ck] = sj.chunks ? mockStub(y, sj) : await unseal(await (await fetch(sj.file)).json());
   return state.cache[ck];
+}
+const chunkJobs = {};
+async function fillChunk(data, q) {
+  if (!data.chunked || q.tx) return;
+  const file = yearObj(data.year).subjects.find(s => s.key === data.key).chunks[q.ck];
+  if (!chunkJobs[file]) chunkJobs[file] = (async () => {
+    const part = await unseal(await (await fetch(file)).json()), by = {};
+    for (const o of data.questions) by[o.id] = o;
+    for (const full of part.questions) if (by[full.id]) Object.assign(by[full.id], full);
+  })().catch(e => { delete chunkJobs[file]; throw e; });
+  await chunkJobs[file];
 }
 // ---------- 正式站：題目圖和 PDF 也加密（檔名多 .bin，前 12 bytes 是 iv），用到才解開 ----------
 const TINY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
@@ -1161,7 +1178,9 @@ async function renderQuestion(key, qid) {
   const i = data.questions.findIndex(q => q.id === qid);
   if (i < 0) return renderHome(key);
   state.sub = key;
-  const q = data.questions[i];
+  const q = data.questions[i], h0 = location.hash;
+  await fillChunk(data, q);
+  if (location.hash !== h0) return;      // 等小檔的時候使用者已經換頁了
   setSrc(!!(yearObj(data.year) || {}).mock);
   const qi = state.queue ? state.queue.items.findIndex(o => o.y === data.year && o.key === key && o.id === qid) : -1;
   if (qi < 0) state.queue = null;
@@ -1281,7 +1300,7 @@ function allItems() {
   const out = [];
   for (const y of state.manifest.years) if (canSee(y)) for (const sj of y.subjects) if (openSub(sj.key))
     for (const r of ((state.manifest.qix || {})[y.year + '-' + sj.key] || []))
-      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: r[4] ? +r[0].slice(1) % 100 : +r[0].slice(1), bk: r[4] || 0, mix: r[5] || 0, topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
+      if (!r[2]) out.push({ y: y.year, key: sj.key, name: sj.name, id: r[0], n: r[4] ? +r[0].slice(2) : +r[0].slice(1), bk: r[4] || 0, mix: r[5] || 0, topic: r[1], d: r[3] || 2, pid: pid(y.year, sj.key, r[0]) });
   return state.items = out;
 }
 function topicStats(v) {
